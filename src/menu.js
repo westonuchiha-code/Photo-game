@@ -18,7 +18,7 @@ export function showMenu(onPlay = () => {}) {
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'menu';
   const list = CREDITS.map(([h, items]) => `<h3>${h}</h3>` + items.map((t) => { const name = t.split(' —')[0]; return `<p>${t}${AUTHORS[name] ? ` — by ${AUTHORS[name]}` : ''}</p>`; }).join('')).join('');
-  el.innerHTML = `<div class="box"><div class="main"><h1>PHOTO TOWN</h1><div class="sub">it is not far now</div><button data-a="play">PLAY</button><button data-a="credits">CREDITS</button></div>
+  el.innerHTML = `<div class="box"><div class="main"><h1>PHOTO TOWN</h1><div class="sub">it is not far now</div><button data-a="play">PLAY</button></div>
     <div class="credits"><h1 style="font-size:24px">CREDITS</h1>${list}<button data-a="back" style="margin-top:20px">BACK</button></div></div>`;
   document.body.appendChild(el);
   el.addEventListener('click', (e) => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; e.stopPropagation();
