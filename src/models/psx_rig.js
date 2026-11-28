@@ -50,9 +50,13 @@ function prep(base) {
   // the bases stand in an A-pose: swing the arms down to hang beside the body (vertices by their arm weight, about the shoulder)
   for (const sd of [-1, 1]) { const L = limbs[sd], cur = Math.atan2(L.hand.x - L.sh.x, -(L.hand.y - L.sh.y)), want = sd * 0.1, rot = want - cur, c0 = Math.cos(rot), s0 = Math.sin(rot);
     const turn = (v, w = 1) => { const c = Math.cos(rot * w), sn = Math.sin(rot * w), dx = v.x - L.sh.x, dy = v.y - L.sh.y; v.x = L.sh.x + dx * c - dy * sn; v.y = L.sh.y + dx * sn + dy * c; };
-    const armIdx = new Set(['arm' + sd, 'fore' + sd, 'hand' + sd].map((nm) => order.indexOf(nm)));
-    for (let i = 0; i < n; i++) { let w = 0; for (let k = 0; k < 2; k++) if (armIdx.has(si[i * 4 + k])) w += sw[i * 4 + k]; if (w < 0.01) continue; p.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); turn(p, w); pos[i * 3] = p.x; pos[i * 3 + 1] = p.y;
-      const nx = nor[i * 3], ny = nor[i * 3 + 1], c = Math.cos(rot * w), sn = Math.sin(rot * w); nor[i * 3] = nx * c - ny * sn; nor[i * 3 + 1] = nx * sn + ny * c; }
+    // how much each vertex swings: by how far along the shoulder-to-hand line it lies (0 at the armpit, 1 a little way
+    // out), on this side of the body only, so the arm turns as one rigid piece and only the shoulder blends
+    const dir = new THREE.Vector3().subVectors(L.hand, L.sh), len = dir.length(); dir.normalize();
+    for (let i = 0; i < n; i++) { p.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); if (Math.sign(p.x) !== sd || Math.abs(p.x) < 0.1 * H) continue;
+      const t = ab.subVectors(p, L.sh).dot(dir) / len; if (t < -0.04) continue; const off = ab.subVectors(p, L.sh).addScaledVector(dir, -t * len).length(); if (off > 0.2 * H) continue;
+      const w = Math.min(1, Math.max(0, (t + 0.02) / 0.09)), w2 = w * w * (3 - 2 * w); turn(p, w2); pos[i * 3] = p.x; pos[i * 3 + 1] = p.y;
+      const nx = nor[i * 3], ny = nor[i * 3 + 1], c = Math.cos(rot * w2), sn = Math.sin(rot * w2); nor[i * 3] = nx * c - ny * sn; nor[i * 3 + 1] = nx * sn + ny * c; }
     for (const v of [L.el, L.wr, L.hand]) turn(v); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); geo.setIndex([...idxB, ...idxH]); geo.addGroup(0, idxB.length, 0); geo.addGroup(idxB.length, idxH.length, 1); geo.computeBoundingSphere();
@@ -75,4 +79,4 @@ export function pxPerson(seed = 1, look = null) {
 }
 // for the library: one walking, and a few in a row
 export async function makePxWalker() { await preloadPxPeople(); const g = pxPerson(3); let last = 0; g.userData.update = (t) => { g.userData.pose(t * 7, 1); last = t; }; return g; }
-export async function makePxCrowd() { await preloadPxPeople(); const g = new THREE.Group(); const ps = PX_LOOKS.slice(0, 8).map((L, i) => { const p = pxPerson(i, L); p.position.x = (i - 3.5) * 0.8; g.add(p); return p; }); g.userData.update = (t) => ps.forEach((p, i) => p.userData.pose(t * 7 + i, 1)); return g; }
+export async function makePxCrowd() { await preloadPxPeople(); const g = new THREE.Group(); const ps = [...PX_LOOKS.slice(0, 4), ...PX_LOOKS.filter((L) => L[3] === 'f').slice(0, 4)].map((L, i) => { const p = pxPerson(i, L); p.position.x = (i - 3.5) * 0.8; g.add(p); return p; }); g.userData.update = (t) => ps.forEach((p, i) => p.userData.pose(t * 7 + i, 1)); return g; }

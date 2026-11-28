@@ -1431,3 +1431,4 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - pavements get some outdoor bins, post boxes and fuse boxes;
   - every piece is placed only where nothing stands, and is collidable.
 - Phone build now packs the PSX model files used by `dressPSX` and the library textures the psx_ and kit files name. The phone file is 59.7 MB (was 48.8).
+- 154b (owner's phone shots, flat arms): the A-pose arms were swung down by each vertex's arm skin weight, so part-torso vertices only partly turned and the arms came out crushed flat. The swing is now by distance along the shoulder-to-hand line, so the arm turns as one rigid piece and only blends at the armpit.
