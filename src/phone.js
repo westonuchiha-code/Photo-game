@@ -14,6 +14,7 @@ import { WalkControls } from './walk.js';
 import { makeStreamer, mergeStatic } from './stream.js';
 import { makeDistrict, configureDistrict, GRID } from './models/district.js';
 import { makeFootbridge } from './models/footbridge.js';
+import { addNightMood } from './nightmood.js';
 import { makeViaduct, makeCommuterTrain, trainRunner } from './models/railway.js';
 import { placeStreetServices } from './models/street92.js';
 import { makeInteriors } from './interiors.js';
@@ -292,6 +293,8 @@ function buildArea(id, carried) {
   for (const vd of def.viaducts || []) { const j = def.zs.indexOf(vd.z), RH = GRID.road, buses = []; def.xs.slice(0, -1).forEach((x, i) => { if (vd.z !== 0 && (i * 3 + j * 5) % 4 < 2) buses.push((x + def.xs[i + 1]) / 2); });
     const v = makeViaduct({ x0: vd.x0, x1: vd.x1, z: vd.z, road: RH, skip: (x) => def.xs.some((q) => Math.abs(x - q) < RH + 6) || buses.some((q) => Math.abs(x - q) < 9.5) }); v.position.y = 0.012; S.put(v); colliders.push(...v.userData.colliders);
     const tr = makeCommuterTrain(); root.add(tr); const run = trainRunner(tr, { x0: vd.x0, x1: vd.x1, tracks: v.userData.tracks, y: v.userData.deckY + 0.012 }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); run.tick(dt); }; }
+  // night mood (POLISH_NOTES 159): wet roads, puddles, shop light on the pavements, neon, dying lamps, low fog
+  { const nm = addNightMood({ root, district, def, grid: GRID }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); nm.tick(dt); }; }
   // a footbridge over the street (POLISH_NOTES 157): its deck and stairs are floors that only hold someone already up there
   for (const [fx, fz] of def.footbridges || []) { const fb = makeFootbridge(); fb.position.set(fx, 0.012, fz); S.put(fb); const { floors, colliders: cs } = fb.userData.walk;
     for (const [x0, x1, z0, z1, y] of floors) S.floors.push([fx + x0, fx + x1, fz + z0, fz + z1, (x, z, py) => y(x - fx, z - fz, py)]);

@@ -1470,3 +1470,11 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - A four-car commuter train (Yomi Line, ours: cream with a green band, lit windows, lit destination board) runs along it one way, waits 35–70 s, then comes back on the other track (`trainRunner`, driven by the area tick).
 - Piers are colliders for walkers and cars. Everything else is overhead (the deck's underside is at 7.6 m, above the lamps and the traffic-light arms).
 - The library has a 70 m section ("Elevated railway") with and without the train.
+
+## 159. Night mood (phone game, `src/nightmood.js`)
+- Wet roads: the asphalt is a little smoother and darker, so the lamps and signs show in it as a sheen.
+- Puddles along the gutters of every street (reflective decals).
+- Light from every lit shop spills onto the pavement in front of it, in its sign's colours.
+- Neon over about a third of the shop doors (OPEN, BAR, 24H, KARAOKE, ROOMS, SNACK, NO VACANCY, LIVE). Each has a glow halo and a coloured pool on the pavement, and about 40% of them stutter and drop out.
+- One street lamp in nine is dying: its head and light pool are taken out of the instanced set and flicker on their own.
+- Low fog in two layers drifts slowly over every back court, every alley and the street under the railway.
