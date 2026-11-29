@@ -17,7 +17,7 @@ import { makeFootbridge } from './models/footbridge.js';
 import { addNightMood } from './nightmood.js';
 import { preloadStock, restock } from './shopstock.js';
 setTimeout(() => preloadStock(), 1500);   // (the shelves' PSX stock: ready long before the first shop is walked into)
-import { makeViaduct, makeCommuterTrain, trainRunner } from './models/railway.js';
+import { makeViaduct, makeCommuterTrain, trainRunner, makeStation } from './models/railway.js';
 import { placeStreetServices } from './models/street92.js';
 import { makeInteriors } from './interiors.js';
 import { makePeople, makePerson, makeCharacter, CHARACTERS } from './models/people96.js';
@@ -186,7 +186,7 @@ const AREAS = {
       stand(S, 'potter', 108.0, -13.0, 0, 0.16); stand(S, 'host', 118.3, -6.0, 0, S.SW);
       const hank = makeCharacter(CHARACTERS.hank); hank.position.set(166.4, S.SW, 25.5); hank.rotation.y = Math.PI * 0.82; S.root.add(hank); colliders.push({ type: 'circle', x: 166.4, z: 25.5, r: 0.3 }); S.npcs.push({ who: character('hank'), x: 166.4, z: 25.5, mesh: hank, reach: 2.4 });
       S.tick = (dt) => { const hb = hank.userData.bones, dx = camera.position.x - hank.position.x, dz = camera.position.z - hank.position.z; if (dx * dx + dz * dz < 144) { let a = Math.atan2(dx, dz) - hank.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); const want = Math.max(-1.1, Math.min(1.1, a)); hb.head.rotation.y += (want * 0.7 - hb.head.rotation.y) * Math.min(1, dt * 5); hb.neck.rotation.y = hb.head.rotation.y * 0.4; } }; } },
-  east: { name: 'Eastside', xs: [245, 329, 413], zs: [-84, 0, 84], ring: RING_E, lots: ['gallery', 'temple', 'pocketpark', 'nakamachi'], westStub: true,
+  east: { name: 'Eastside', xs: [245, 329, 413], zs: [-84, 0, 84], ring: RING_E, viaducts: [{ z: 84, x0: 225, x1: 470, station: { x0: 354, x1: 412 } }], lots: ['gallery', 'temple', 'pocketpark', 'nakamachi'], westStub: true,
     exits: [{ to: 'west', side: 'w', test: (x) => x < 229, label: 'Heading west' }], open: { w: true },
     cars: [['sedan', { color: '#7a1c22', name: 'maroon sedan', plate: 'ELM 5M3', rim: 'alloy' }, 325.4, 30, 0], ['hatch', { color: '#e8e2d0', name: 'cream hatch', plate: 'ELM 1H8', rim: 'steel' }, 290, 3.7, Math.PI / 2], ['kei', { color: '#3a6a8a', name: 'blue kei car', plate: 'ELM 7K2', rim: 'steel' }, 332.6, -44, Math.PI]],
     sites(S) { stand(S, 'attendant', 339.6, 10.6, Math.PI, 0.16); stand(S, 'keeper', 389.6, -8.6, 0, 0.08);
@@ -293,8 +293,9 @@ function buildArea(id, carried) {
   def.sites(S);
   // an elevated railway along a street (POLISH_NOTES 158): piers clear of the junctions and the bus stops, a train now and then
   for (const vd of def.viaducts || []) { const j = def.zs.indexOf(vd.z), RH = GRID.road, buses = []; def.xs.slice(0, -1).forEach((x, i) => { if (vd.z !== 0 && (i * 3 + j * 5) % 4 < 2) buses.push((x + def.xs[i + 1]) / 2); });
-    const v = makeViaduct({ x0: vd.x0, x1: vd.x1, z: vd.z, road: RH, skip: (x) => def.xs.some((q) => Math.abs(x - q) < RH + 6) || buses.some((q) => Math.abs(x - q) < 9.5) }); v.position.y = 0.012; S.put(v); colliders.push(...v.userData.colliders);
-    const tr = makeCommuterTrain(); root.add(tr); const run = trainRunner(tr, { x0: vd.x0, x1: vd.x1, tracks: v.userData.tracks, y: v.userData.deckY + 0.012 }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); run.tick(dt); }; }
+    const v = makeViaduct({ x0: vd.x0, x1: vd.x1, z: vd.z, road: RH, gap: vd.station ? [vd.station.x0, vd.station.x1] : null, skip: (x) => def.xs.some((q) => Math.abs(x - q) < RH + 6) || buses.some((q) => Math.abs(x - q) < 9.5) }); v.position.y = 0.012; S.put(v); colliders.push(...v.userData.colliders);
+    let stop = null; if (vd.station) { const st = makeStation({ ...vd.station, z: vd.z, road: RH, walk: GRID.walk, deckY: v.userData.deckY }); st.position.y = 0.012; S.put(st); stop = st.userData.stop; for (const f of st.userData.floors) S.floors.push(f); colliders.push(...st.userData.colliders); }
+    const tr = makeCommuterTrain(); root.add(tr); const run = trainRunner(tr, { x0: vd.x0, x1: vd.x1, tracks: v.userData.tracks, y: v.userData.deckY + 0.012, stop }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); run.tick(dt); }; }
   // night mood (POLISH_NOTES 159): wet roads, puddles, shop light on the pavements, neon, dying lamps, low fog
   { const nm = addNightMood({ root, district, def, grid: GRID }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); nm.tick(dt); }; }
   // a footbridge over the street (POLISH_NOTES 157): its deck and stairs are floors that only hold someone already up there

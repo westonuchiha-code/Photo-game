@@ -1483,3 +1483,15 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - The plain coloured blocks on every shop's gondolas and wall shelf are swapped for PSX pack items that suit the shop, drawn as instances and sized to the slot. Examples: cans, bottles, sweets and packets in Lucky 8 Mart; game cases, controllers and a handheld in Pixel Games; tapes and DVDs in Video Rent 24; books in Town Books; coffee, pastries and cups in Blue Door Cafe; sausages, bread and watermelons at Fresh Cuts; shampoo and soap at the laundry, barber and pharmacy; tools, bulbs and torches at Maple Hardware; liquor at Red Lantern.
 - Some shops also get floor pieces by the front window: arcade cabinets and a crane game (Pixel Games), a bookshelf, a liquor shelf, a TV (video shop), jerry cans and a bucket (hardware), a cigarette machine (mart), stools (diner). Each has a collider.
 - Models load once in the background when the game starts. A shop built before they're ready keeps its blocks until the next time it's built.
+
+## 161. The line into Eastside, and Yomihara-higashi station
+- Eastside gets the elevated railway along its z = 84 street too (x 225–470), with its own train.
+- An elevated station (`makeStation` in railway.js) at x 354–412. It's a side platform level with the train floor, about 10.1 m up, built out over the south pavement; the deck's parapet is left open along it.
+- The platform has:
+  - a white edge line and a yellow tactile strip, and a canopy on posts with strip lights;
+  - three name boards (夜見原東 Yomihara-higashi, ← Yomihara | Minatomachi 港町 →);
+  - a back fence with our own posters, benches and two ticket machines;
+  - support columns at the kerb.
+- A long stair with two landings runs down along the pavement from the platform's west end. You can climb to the platform and walk along it. The platform's edge, back and ends hold you in; down on the street you walk under it as normal.
+- The eastbound train slows to a halt with its middle at the platform, waits 14 s, then pulls away. Westbound it runs straight through (the platform is on the eastbound side only).
+- Library: "Station On Viaduct" and "Station" under Elevated railway.
