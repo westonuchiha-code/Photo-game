@@ -88,6 +88,13 @@ function wallQuad(ax, az, bx, bz, ya, yb, tw, th, u0 = 0, v0 = 0, uvRect = null)
   else uv = [u0 / tw, (ya + v0) / th, (u0 + L) / tw, (ya + v0) / th, (u0 + L) / tw, (yb + v0) / th, u0 / tw, (yb + v0) / th];
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g;
 }
+// small canvas decals for the road system
+function roadDecal(kind) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); let s = kind.length * 97; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  if (kind === 'manhole') { x.fillStyle = '#2a2a2a'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#4a4846'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.stroke(); x.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; x.beginPath(); x.moveTo(64 + Math.cos(a) * 12, 64 + Math.sin(a) * 12); x.lineTo(64 + Math.cos(a) * 46, 64 + Math.sin(a) * 46); x.stroke(); } x.fillStyle = '#5a3a22'; for (let i = 0; i < 40; i++) x.fillRect(r() * 128, r() * 128, 3, 3); x.globalCompositeOperation = 'destination-in'; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); }
+  else if (kind === 'drain') { x.fillStyle = '#3a3a3a'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#0a0a0a'; for (let i = 0; i < 7; i++) x.fillRect(12 + i * 16, 10, 9, 108); x.strokeStyle = '#5a5856'; x.lineWidth = 6; x.strokeRect(3, 3, 122, 122); }
+  else if (kind === 'patch') { x.fillStyle = 'rgba(28,28,30,0.75)'; x.beginPath(); x.moveTo(6, 10); x.lineTo(118, 4); x.lineTo(124, 118); x.lineTo(8, 122); x.fill(); x.strokeStyle = 'rgba(10,10,10,0.8)'; x.lineWidth = 3; x.stroke(); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '120,120,120'},0.3)`; x.fillRect(r() * 128, r() * 128, 2, 2); } }
+  else { const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(10,10,12,0)'); g.addColorStop(0.5, 'rgba(10,10,12,0.32)'); g.addColorStop(1, 'rgba(10,10,12,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function flatQuad(x0, x1, z0, z1, y, tw = 1, th = 1) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z0], 3));
@@ -438,6 +445,29 @@ export function makeDistrict() {
     }
   }
 
+  // ---- the road system (POLISH_NOTES 155): stop bars before each crossing, parking bays along the kerbs, a manhole
+  // mid-block, storm drains at the kerb before each junction, tactile paving where the crossings meet the kerb,
+  // patches of newer asphalt and darker tyre wear down each lane. All merged into a few materials.
+  { const uq = (x0, x1, z0, z1, y, rot = 0) => { const g = new THREE.BufferGeometry(), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, c = Math.cos(rot), sn = Math.sin(rot), P = [[-hx, hz], [hx, hz], [hx, -hz], [-hx, -hz]].map(([a, b]) => [cx + a * c - b * sn, y, cz + a * sn + b * c]).flat();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
+    let rs = 977; const rr = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
+    const midN = (a, b) => (a + b) / 2;
+    for (const x of xs) for (const z of zs) {   // stop bars: the approaching (right-hand) lane, just before the zebra
+      bin.push('paint_w', flatQuad(x, x + RH, z - RH - 4.0, z - RH - 3.55, 0.021)); bin.push('paint_w', flatQuad(x - RH, x, z + RH + 3.55, z + RH + 4.0, 0.021));
+      bin.push('paint_w', flatQuad(x - RH - 4.0, x - RH - 3.55, z - RH, z, 0.021)); bin.push('paint_w', flatQuad(x + RH + 3.55, x + RH + 4.0, z, z + RH, 0.021));
+      for (const [dx, dz, rot] of [[0, -1, 0], [0, 1, 0], [-1, 0, Math.PI / 2], [1, 0, Math.PI / 2]]) for (const sd of [-1, 1]) {   // tactile paving at each end of each crossing
+        const px = dz ? x + sd * (RH + 0.45) : x + dx * (RH + 1.9), pz = dz ? z + dz * (RH + 1.9) : z + sd * (RH + 0.45); bin.push('tactile', uq(px - 0.45, px + 0.45, pz - 1.3, pz + 1.3, SW_H + 0.004, dz ? 0 : Math.PI / 2)); }
+      for (const [ox, oz, rot] of [[RH - 0.35, -RH - 5.5, 0], [-RH + 0.35, RH + 5.5, 0], [-RH - 5.5, -RH + 0.35, Math.PI / 2], [RH + 5.5, RH - 0.35, Math.PI / 2]]) bin.push('drain', uq(x + ox - 0.3, x + ox + 0.3, z + oz - 0.45, z + oz + 0.45, 0.019, rot));
+    }
+    for (const [a, b, c, d] of segs) { const w = b - a, h = d - c, ns = h > w; if (Math.max(w, h) < 14 || Math.min(w, h) > 2 * RH + 0.5) continue; const L = Math.max(w, h);
+      const mx = midN(a, b), mz = midN(c, d); bin.push('manhole', ns ? uq(mx + 1.6 - 0.45, mx + 1.6 + 0.45, mz - 0.45, mz + 0.45, 0.018) : uq(mx - 0.45, mx + 0.45, mz - 1.6 - 0.45, mz - 1.6 + 0.45, 0.018));
+      for (const sd of [-1, 1]) { const lane = ns ? mx + sd * RH * 0.5 : mz + sd * RH * 0.5; for (const off of [-0.8, 0.8]) { const len = L - 2; bin.push('wear', ns ? uq(lane + off - 0.35, lane + off + 0.35, mz - len / 2, mz + len / 2, 0.0135) : uq(mx - 0.35, mx + 0.35, lane + off - len / 2, lane + off + len / 2, 0.0135, Math.PI / 2)); } }
+      for (let k = 0; k < Math.floor(L / 18); k++) { const t = 0.15 + rr() * 0.7, pw = 1.2 + rr() * 2.4, ph = 0.8 + rr() * 1.6, px = ns ? mx + (rr() - 0.5) * RH * 1.4 : a + t * w, pz = ns ? c + t * h : mz + (rr() - 0.5) * RH * 1.4; bin.push('patch', uq(px - pw / 2, px + pw / 2, pz - ph / 2, pz + ph / 2, 0.0138, rr() * 0.2)); }
+      // parking bays along both kerbs: a tick every 6 m, kept clear of the junction ends
+      for (let t = 9; t < L - 9; t += 6) for (const sd of [-1, 1]) { if (ns) { const kx = mx + sd * RH; bin.push('paint_w', flatQuad(Math.min(kx, kx - sd * 2.2), Math.max(kx, kx - sd * 2.2), c + t - 0.06, c + t + 0.06, 0.021)); } else { const kz = mz + sd * RH; bin.push('paint_w', flatQuad(a + t - 0.06, a + t + 0.06, Math.min(kz, kz - sd * 2.2), Math.max(kz, kz - sd * 2.2), 0.021)); } }
+    }
+  }
+
   // ---- reserved lots, for now vacant: cracked concrete pad, a chain-link fence on posts along the street side
   // with a gate gap, and a lease board
   for (const L of LOTS) {
@@ -487,6 +517,11 @@ export function makeDistrict() {
     curb: new THREE.MeshStandardMaterial({ map: tex('b83_curb'), normalMap: tex('b83_curb_n', false), color: '#b4b2ac', roughness: 0.9 }),
     paint_y: new THREE.MeshStandardMaterial({ color: '#d8b02a', roughness: 0.7 }),
     paint_w: new THREE.MeshStandardMaterial({ color: '#d8d8d2', roughness: 0.7 }),
+    tactile: new THREE.MeshStandardMaterial({ map: tex('tactile_plate'), color: '#e8c84a', roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }),
+    manhole: new THREE.MeshStandardMaterial({ map: roadDecal('manhole'), roughness: 0.6, metalness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 }),
+    drain: new THREE.MeshStandardMaterial({ map: roadDecal('drain'), roughness: 0.6, metalness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 }),
+    patch: new THREE.MeshStandardMaterial({ map: roadDecal('patch'), roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    wear: new THREE.MeshStandardMaterial({ map: roadDecal('wear'), roughness: 0.85, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
     far: new THREE.MeshStandardMaterial({ map: tex('city_far'), emissiveMap: tex('city_far_e'), emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.9, color: '#9a9aa0' }),
   };
   facMats.forEach((m, i) => { MATS['f' + i] = m; });

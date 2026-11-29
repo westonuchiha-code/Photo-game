@@ -1432,3 +1432,13 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - every piece is placed only where nothing stands, and is collidable.
 - Phone build now packs the PSX model files used by `dressPSX` and the library textures the psx_ and kit files name. The phone file is 59.7 MB (was 48.8).
 - 154b (owner's phone shots, flat arms): the A-pose arms were swung down by each vertex's arm skin weight, so part-torso vertices only partly turned and the arms came out crushed flat. The swing is now by distance along the shoulder-to-hand line, so the arm turns as one rigid piece and only blends at the armpit.
+
+## 155: Road system pass (owner's pick from the city list)
+- district.js (phone game and big town):
+  - a stop bar before each crossing, on the approaching lane;
+  - parking-bay ticks every 6 m along both kerbs, clear of the junctions;
+  - a manhole mid-block, and storm drains at the kerb before each junction;
+  - yellow tactile paving where the crossings meet the kerb;
+  - patches of newer asphalt, and darker tyre wear down each lane.
+  - The new decals are canvas textures (roadDecal), merged into a few materials.
+- Phone game: a street-name post at one corner of every junction (`makePxStreetCorner`): crossed blades with made-up street names and block numbers (ELM ST, CEDAR AVE, BIRCH ST, WILLOW AVE / LAKE RD, MAIN ST, MILL RD).

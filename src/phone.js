@@ -137,9 +137,9 @@ function streetLibrary(S, district, interiors, id) { const cells = new Map(), co
 // The makers load their files, so this runs after the area is up; each piece is set down only where nothing stands.
 async function dressPSX(S, district, interiors, id, root) { let q = id === 'east' ? 4241 : 1777; const r = () => ((q = (q * 16807) % 2147483647) / 2147483647);
   const hit = (x0, x1, z0, z1, m = 0.3) => colliders.some((k) => k.active !== false && (k.type === 'circle' ? k.x > x0 - k.r - m && k.x < x1 + k.r + m && k.z > z0 - k.r - m && k.z < z1 + k.r + m : k.maxX > x0 - m && k.minX < x1 + m && k.maxZ > z0 - m && k.minZ < z1 + m)) || S.areas.some((a) => a.maxX > x0 && a.minX < x1 && a.maxZ > z0 && a.minZ < z1) || drive.cars.some((c) => Math.abs(c.position.x - (x0 + x1) / 2) < 3 + (x1 - x0) / 2 && Math.abs(c.position.z - (z0 + z1) / 2) < 3 + (z1 - z0) / 2);
-  let n = 0; const put = async (mk, x, z, ry = 0, y = 0.02, solid = true) => { if (A.root !== root) return null; let o; try { o = await mk(); } catch (e) { return null; } if (A.root !== root) return null;
-    o.rotation.y = ry; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); if (hit(x + b.min.x, x + b.max.x, z + b.min.z, z + b.max.z)) return null;
-    o.position.set(x, y, z); root.add(o); n++; if (solid) colliders.push({ type: 'box', minX: x + b.min.x, maxX: x + b.max.x, minZ: z + b.min.z, maxZ: z + b.max.z }); return o; };
+  let n = 0; const put = async (mk, x, z, ry = 0, y = 0.02, solid = true, foot = null) => { if (A.root !== root) return null; let o; try { o = await mk(); } catch (e) { return null; } if (A.root !== root) return null;
+    o.rotation.y = ry; o.updateMatrixWorld(true); const b = foot ? new THREE.Box3(new THREE.Vector3(-foot, 0, -foot), new THREE.Vector3(foot, 1, foot)) : new THREE.Box3().setFromObject(o); if (hit(x + b.min.x, x + b.max.x, z + b.min.z, z + b.max.z)) return null;
+    o.position.set(x, y, z); root.add(o); n++; (window.__pxSpots = window.__pxSpots || []).push([x, z, !!foot]); if (solid) colliders.push({ type: 'box', minX: x + b.min.x, maxX: x + b.max.x, minZ: z + b.min.z, maxZ: z + b.max.z }); return o; };
   const CLUSTERS = [[PXU.makePxTrashContainer01, PXU.makePxBarrel01, PXU.makePxBarrel02, PXU.makePxCrate01], [PXU.makePxTrashContainer02, PXU.makePxPalette01, PXU.makePxCrate02, PXU.makePxJerryCan01], [PXC.makePxWasteContainer01, PXT.makePxTrafficCone01, PXT.makePxTrafficCone02, PXC.makePxPallete02], [PXM.makePxSandbagWall03, PXU.makePxBarrel03, PXU.makePxBarrelWood01, PXU.makePxBucket01]];
   const courts = district.userData.courts; for (let i = 1; i < courts.length; i++) { const ct = courts[i]; if (!ct.rect) continue; const [x0, x1, z0, z1] = ct.rect, set = CLUSTERS[(i + (id === 'east' ? 2 : 0)) % CLUSTERS.length];
     for (const [cx, cz, ry] of [[x0 + 2.2, z0 + 2.2, Math.PI / 2], [x1 - 2.2, z0 + 2.2, -Math.PI / 2]]) { let dx = 0; for (const mk of set) { await put(mk, cx + (cx < (x0 + x1) / 2 ? dx : -dx), cz + (r() - 0.5) * 0.6, ry + (r() - 0.5) * 0.3); dx += 1.2 + r() * 0.6; } } }
@@ -147,6 +147,9 @@ async function dressPSX(S, district, interiors, id, root) { let q = id === 'east
     if (e.type === 'shop' && nShop++ % 6 === 2) await at(PXO.makePxTrashBinOutdoor01, e.doorX - side * 2.2, -1.96);
     else if ((e.type === 'flat' || e.type === 'studio') && nFlat++ % 5 === 3) await at(PXU.makePxPostbox01, e.doorX - side * 1.8, -1.96, 0);
     else if (e.type === 'office' && nOff++ % 3 === 1) await at(PXU.makePxFusebox01, e.doorX - side * 2.6, -0.35, 0); }
+  // a street-name post on one corner of every junction
+  const NSN = { 75: 'ELM ST', 161: 'CEDAR AVE', 245: 'BIRCH ST', 329: 'WILLOW AVE', 413: 'ASH ST' }, EWN = { '-84': 'LAKE RD', 0: 'MAIN ST', 84: 'MILL RD' };
+  for (const x of GRID.xs) for (const z of GRID.zs) { const nn = NSN[x] || 'OAK ST', en = EWN[z] || 'PINE RD'; for (const [sx, sz, d] of [[1, 1, 1.2], [-1, 1, 1.2], [1, -1, 1.2], [-1, -1, 1.2], [1, 1, 0.6], [-1, -1, 0.6]]) { const o = await put(() => PXT.makePxStreetCorner(nn, en, String(Math.abs(Math.round(z)) * 10 + 100), String(Math.round(x) * 10)), x + sx * (GRID.road + d), z + sz * (GRID.road + d), 0, S.SW, true, 0.08); if (o) break; } }
   console.log('psx dressing', id, n); }
 // ---- the areas. Both are halves of the big town's district, at the same coordinates, so a street keeps its place
 // when you cross: you (or your car) arrive at the spot you left. `exits`: where an area hands over to another.

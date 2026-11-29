@@ -59,3 +59,11 @@ const LIGHT = (n, paint) => async () => { const g = await objDress(F(n), { pole:
   const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,220,160,0.45)'); gr.addColorStop(1, 'rgba(255,220,160,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(lx, 0.01, lz); g.add(pool); return g; };
 export const makePxStreetLight01a = LIGHT('streetlight01a', '#5a5e62'), makePxStreetLight01b = LIGHT('streetlight01b', '#2a3a2e');
+
+// a street corner post: a galvanised pole with two street-name blades crossed at the top (names given by the caller)
+export async function makePxStreetCorner(nsName = 'ELM ST', ewName = 'MAIN ST', nsBlock = '100', ewBlock = '100') {
+  const g = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 3.0, 8), P('#9a9ea2', { roughness: 0.4, metalness: 0.6 })); pole.position.y = 1.5; g.add(pole);
+  const a = await SIGN('sign03', 0, streetName(nsName, nsBlock)), b = await SIGN('sign04', 0, streetName(ewName, ewBlock));
+  for (const [s, y, ry] of [[a, 2.75, 0], [b, 3.25, Math.PI / 2]]) { s.scale.setScalar(0.55); s.rotation.y = ry; s.position.y = y - 0.14; g.add(s); }
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), P('#9a9ea2', { metalness: 0.6, roughness: 0.4 })); cap.position.y = 3.52; g.add(cap);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
