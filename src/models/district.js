@@ -93,6 +93,8 @@ function roadDecal(kind) { const c = document.createElement('canvas'); c.width =
   if (kind === 'manhole') { x.fillStyle = '#2a2a2a'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#4a4846'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.stroke(); x.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; x.beginPath(); x.moveTo(64 + Math.cos(a) * 12, 64 + Math.sin(a) * 12); x.lineTo(64 + Math.cos(a) * 46, 64 + Math.sin(a) * 46); x.stroke(); } x.fillStyle = '#5a3a22'; for (let i = 0; i < 40; i++) x.fillRect(r() * 128, r() * 128, 3, 3); x.globalCompositeOperation = 'destination-in'; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); }
   else if (kind === 'drain') { x.fillStyle = '#3a3a3a'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#0a0a0a'; for (let i = 0; i < 7; i++) x.fillRect(12 + i * 16, 10, 9, 108); x.strokeStyle = '#5a5856'; x.lineWidth = 6; x.strokeRect(3, 3, 122, 122); }
   else if (kind === 'patch') { x.fillStyle = 'rgba(28,28,30,0.75)'; x.beginPath(); x.moveTo(6, 10); x.lineTo(118, 4); x.lineTo(124, 118); x.lineTo(8, 122); x.fill(); x.strokeStyle = 'rgba(10,10,10,0.8)'; x.lineWidth = 3; x.stroke(); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '120,120,120'},0.3)`; x.fillRect(r() * 128, r() * 128, 2, 2); } }
+  else if (kind === 'arrow') { x.fillStyle = '#dcdcd4'; x.fillRect(58, 40, 12, 88); x.beginPath(); x.moveTo(64, 0); x.lineTo(84, 40); x.lineTo(44, 40); x.fill(); x.fillRect(30, 70, 34, 10); x.beginPath(); x.moveTo(12, 75); x.lineTo(34, 60); x.lineTo(34, 90); x.fill(); for (let i = 0; i < 200; i++) { x.clearRect(r() * 128, r() * 128, 2, 2); } }
+  else if (kind === 'slow') { x.fillStyle = '#dcdcd4'; x.font = '900 46px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(64, 64); x.scale(1, 2.2); x.fillText('SLOW', 0, 0); x.restore(); for (let i = 0; i < 200; i++) x.clearRect(r() * 128, r() * 128, 2, 2); }
   else { const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, 'rgba(10,10,12,0)'); g.addColorStop(0.5, 'rgba(10,10,12,0.32)'); g.addColorStop(1, 'rgba(10,10,12,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function flatQuad(x0, x1, z0, z1, y, tw = 1, th = 1) {
@@ -457,6 +459,11 @@ export function makeDistrict() {
       bin.push('paint_w', flatQuad(x - RH - 4.0, x - RH - 3.55, z - RH, z, 0.021)); bin.push('paint_w', flatQuad(x + RH + 3.55, x + RH + 4.0, z, z + RH, 0.021));
       for (const [dx, dz, rot] of [[0, -1, 0], [0, 1, 0], [-1, 0, Math.PI / 2], [1, 0, Math.PI / 2]]) for (const sd of [-1, 1]) {   // tactile paving at each end of each crossing
         const px = dz ? x + sd * (RH + 0.45) : x + dx * (RH + 1.9), pz = dz ? z + dz * (RH + 1.9) : z + sd * (RH + 0.45); bin.push('tactile', uq(px - 0.45, px + 0.45, pz - 1.3, pz + 1.3, SW_H + 0.004, dz ? 0 : Math.PI / 2)); }
+      // lane arrows (straight or left) 14 m before the stop bar, SLOW before every other crossing, and yellow kerb lines
+      // (no parking) for the 9 m nearest the junction on each side
+      for (const [lx, lz, dx, dz] of [[RH / 2, -1, 0, -1], [-RH / 2, 1, 0, 1], [-1, -RH / 2, -1, 0], [1, RH / 2, 1, 0]]) { const ax = x + (dz ? lx : dx * (RH + 16)), az = z + (dz ? dz * (RH + 16) : lz), rot = dz ? (dz < 0 ? 0 : Math.PI) : (dx < 0 ? -Math.PI / 2 : Math.PI / 2);
+        bin.push('arrow', uq(ax - 0.9, ax + 0.9, az - 2.2, az + 2.2, 0.0215, rot)); if (((x + z) / 6) % 2 === 0) { const sx = x + (dz ? lx : dx * (RH + 9)), sz = z + (dz ? dz * (RH + 9) : lz); bin.push('slow', uq(sx - 1.2, sx + 1.2, sz - 1.4, sz + 1.4, 0.0215, rot)); } }
+      for (const sd of [-1, 1]) for (const dir of [-1, 1]) { bin.push('paint_y', flatQuad(x + sd * (RH - 0.22) - 0.08, x + sd * (RH - 0.22) + 0.08, Math.min(z + dir * (RH + 4.2), z + dir * (RH + 9)), Math.max(z + dir * (RH + 4.2), z + dir * (RH + 9)), 0.021)); bin.push('paint_y', flatQuad(Math.min(x + dir * (RH + 4.2), x + dir * (RH + 9)), Math.max(x + dir * (RH + 4.2), x + dir * (RH + 9)), z + sd * (RH - 0.22) - 0.08, z + sd * (RH - 0.22) + 0.08, 0.021)); }
       for (const [ox, oz, rot] of [[RH - 0.35, -RH - 5.5, 0], [-RH + 0.35, RH + 5.5, 0], [-RH - 5.5, -RH + 0.35, Math.PI / 2], [RH + 5.5, RH - 0.35, Math.PI / 2]]) bin.push('drain', uq(x + ox - 0.3, x + ox + 0.3, z + oz - 0.45, z + oz + 0.45, 0.019, rot));
     }
     for (const [a, b, c, d] of segs) { const w = b - a, h = d - c, ns = h > w; if (Math.max(w, h) < 14 || Math.min(w, h) > 2 * RH + 0.5) continue; const L = Math.max(w, h);
@@ -521,6 +528,8 @@ export function makeDistrict() {
     manhole: new THREE.MeshStandardMaterial({ map: roadDecal('manhole'), roughness: 0.6, metalness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 }),
     drain: new THREE.MeshStandardMaterial({ map: roadDecal('drain'), roughness: 0.6, metalness: 0.4, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 }),
     patch: new THREE.MeshStandardMaterial({ map: roadDecal('patch'), roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    arrow: new THREE.MeshStandardMaterial({ map: roadDecal('arrow'), roughness: 0.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }),
+    slow: new THREE.MeshStandardMaterial({ map: roadDecal('slow'), roughness: 0.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }),
     wear: new THREE.MeshStandardMaterial({ map: roadDecal('wear'), roughness: 0.85, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
     far: new THREE.MeshStandardMaterial({ map: tex('city_far'), emissiveMap: tex('city_far_e'), emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.9, color: '#9a9aa0' }),
   };

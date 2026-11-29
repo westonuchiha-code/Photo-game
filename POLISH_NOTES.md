@@ -1442,3 +1442,5 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - patches of newer asphalt, and darker tyre wear down each lane.
   - The new decals are canvas textures (roadDecal), merged into a few materials.
 - Phone game: a street-name post at one corner of every junction (`makePxStreetCorner`): crossed blades with made-up street names and block numbers (ELM ST, CEDAR AVE, BIRCH ST, WILLOW AVE / LAKE RD, MAIN ST, MILL RD).
+- Lane arrows painted 16 m before each junction, SLOW painted on every other junction approach, and yellow no-parking kerb lines 4.2–9 m out from each corner.
+- Phone game: a yellow/black speed hump across each back court.
