@@ -1461,3 +1461,12 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - Back alleys (phone area): a grated drain channel down the middle, puddles, down-pipes and a pipe run on both walls, air-conditioner boxes up on the far wall, cables sagging overhead.
 - Back-court bays are now little car parks: concrete wheel stops, a pay machine ($1 / HR) and a RESIDENTS ONLY sign (others towed, 555-0142).
 - A steel footbridge over the street in Midtown at (211, -84) (`src/models/footbridge.js`, also in the library). Its deck at 5.2 m and two stairs with landings run along the kerb in the parking lane. You can climb up, cross and come down. Walking or driving under it still works: floors now get the walker's last height and only hold someone already up there (`walk.ground` in phone.js). Colliders with a height range keep street-level walkers and cars out from under the low end of the stairs.
+
+## 158. Elevated railway over Midtown's z = 84 street
+- `src/models/railway.js`: a viaduct along the street (x 20–310).
+  - Steel portal piers stand in the parking lanes with yellow and black hazard bands, and stay clear of the junctions and the bus stop.
+  - Girders and cross beams, a stained concrete deck with parapets, drain spouts and water stains.
+  - Ballast, sleepers and two tracks, overhead-wire masts and wires, lamps hung under the deck, a few tags (ours) on the piers.
+- A four-car commuter train (Yomi Line, ours: cream with a green band, lit windows, lit destination board) runs along it one way, waits 35–70 s, then comes back on the other track (`trainRunner`, driven by the area tick).
+- Piers are colliders for walkers and cars. Everything else is overhead (the deck's underside is at 7.6 m, above the lamps and the traffic-light arms).
+- The library has a 70 m section ("Elevated railway") with and without the train.

@@ -14,6 +14,7 @@ import { WalkControls } from './walk.js';
 import { makeStreamer, mergeStatic } from './stream.js';
 import { makeDistrict, configureDistrict, GRID } from './models/district.js';
 import { makeFootbridge } from './models/footbridge.js';
+import { makeViaduct, makeCommuterTrain, trainRunner } from './models/railway.js';
 import { placeStreetServices } from './models/street92.js';
 import { makeInteriors } from './interiors.js';
 import { makePeople, makePerson, makeCharacter, CHARACTERS } from './models/people96.js';
@@ -159,7 +160,7 @@ async function dressPSX(S, district, interiors, id, root) { let q = id === 'east
 // when you cross: you (or your car) arrive at the spot you left. `exits`: where an area hands over to another.
 const RING_W = { n: 121, s: -121, e: 282, hw: 9 }, RING_E = { n: 121, s: -121, e: 450, hw: 9 };
 const AREAS = {
-  west: { name: 'Midtown', xs: [75, 161, 245], zs: [-84, 0, 84], ring: RING_W, footbridges: [[211, -84]], lots: ['pottery', 'izakaya', 'ruins', 'pinkhouse', 'keigarage'], westStub: true,
+  west: { name: 'Midtown', xs: [75, 161, 245], zs: [-84, 0, 84], ring: RING_W, footbridges: [[211, -84]], viaducts: [{ z: 84, x0: 20, x1: 310 }], lots: ['pottery', 'izakaya', 'ruins', 'pinkhouse', 'keigarage'], westStub: true,
     exits: [{ to: 'east', side: 'e', test: (x) => x > 262, label: 'Heading east' }, { to: 'south', side: 'w', test: (x) => x < 56.5, label: 'Walking into the old town', onFoot: true, spawn: [63.2, 2.0, Math.PI / 2] }], open: { e: true, w: true },
     cars: [['hatch', { color: '#b3242a', name: 'red hatch', plate: 'ELM 2K7' }, 157.4, 30, 0], ['kei', { color: '#a8d6c6', roofColor: '#f2f0ea', rim: 'steel', name: 'mint kei car', plate: 'ELM 55K', metal: 0.2 }, 157.4, 46, 0],
       ['sedan', { color: '#f0c41c', rim: 'steel', name: 'cab', plate: 'ELM T41', livery: LIVERIES.taxi, metal: 0.15 }, 120, 3.7, Math.PI / 2], ['pickup', { color: '#5e6e52', rim: 'alloy', name: 'pickup', plate: 'ELM 7P8', chromeGrille: true }, 204, -3.6, -Math.PI / 2],
@@ -287,6 +288,10 @@ function buildArea(id, carried) {
   S.put = (o) => { root.add(o); mergeStatic(o); return o; };   // (each set's fixed parts merge by material: far fewer things to draw)
   S.placeL = (o, x, z, ry = 0, y = 0.14) => { o.position.set(x, y, z); o.rotation.y = ry; const c = o.userData.collider; if (c) { const q = Math.round(ry / (Math.PI / 2)) & 3, [a0, b0, c0, c1] = c; const r = q === 0 ? [a0, b0, c0, c1] : q === 2 ? [-b0, -a0, -c1, -c0] : q === 1 ? [c0, c1, -b0, -a0] : [-c1, -c0, a0, b0]; S.rect(x + r[0], x + r[1], z + r[2], z + r[3]); } return S.put(o); };
   def.sites(S);
+  // an elevated railway along a street (POLISH_NOTES 158): piers clear of the junctions and the bus stops, a train now and then
+  for (const vd of def.viaducts || []) { const j = def.zs.indexOf(vd.z), RH = GRID.road, buses = []; def.xs.slice(0, -1).forEach((x, i) => { if (vd.z !== 0 && (i * 3 + j * 5) % 4 < 2) buses.push((x + def.xs[i + 1]) / 2); });
+    const v = makeViaduct({ x0: vd.x0, x1: vd.x1, z: vd.z, road: RH, skip: (x) => def.xs.some((q) => Math.abs(x - q) < RH + 6) || buses.some((q) => Math.abs(x - q) < 9.5) }); v.position.y = 0.012; S.put(v); colliders.push(...v.userData.colliders);
+    const tr = makeCommuterTrain(); root.add(tr); const run = trainRunner(tr, { x0: vd.x0, x1: vd.x1, tracks: v.userData.tracks, y: v.userData.deckY + 0.012 }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); run.tick(dt); }; }
   // a footbridge over the street (POLISH_NOTES 157): its deck and stairs are floors that only hold someone already up there
   for (const [fx, fz] of def.footbridges || []) { const fb = makeFootbridge(); fb.position.set(fx, 0.012, fz); S.put(fb); const { floors, colliders: cs } = fb.userData.walk;
     for (const [x0, x1, z0, z1, y] of floors) S.floors.push([fx + x0, fx + x1, fz + z0, fz + z1, (x, z, py) => y(x - fx, z - fz, py)]);
