@@ -1444,3 +1444,14 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - Phone game: a street-name post at one corner of every junction (`makePxStreetCorner`): crossed blades with made-up street names and block numbers (ELM ST, CEDAR AVE, BIRCH ST, WILLOW AVE / LAKE RD, MAIN ST, MILL RD).
 - Lane arrows painted 16 m before each junction, SLOW painted on every other junction approach, and yellow no-parking kerb lines 4.2–9 m out from each corner.
 - Phone game: a yellow/black speed hump across each back court.
+
+## 156. Photo batch: stickers, station, ivy cabaret, clay + minis (props147)
+- 13 new library models from the latest 14 photos (`src/models/props147.js`, textures from `tools/tex_147.py`):
+  - two sticker-covered brown poles (our foil "Gappy" boy and horned "Imp", HELLO NEIGHBOR, LATE NIGHT CHIPS & GOSSIP, a fake QR, scraped paper scraps);
+  - a grey utility box with marker scrawl, a pink diamond sticker and a #Lonely_Town strip, rain beads;
+  - a station square (Yomihara Station, lumé 1, our own posters, ad pillars, lattice crown, glass stair tower, black-tiled tower, tactile strip, people);
+  - a covered night walkway (NOBORI beams, slatted soffits, escalator with lit steps, menu board, info kiosk, café);
+  - the ivy cabaret (グランド キャバレー ナイトスター marquee with rivets, ivy sprigs cut from the photo), the rust-streaked snack bar (Encore, まる吉, shutter, lattice door, hoses, ladder rungs, 止まれ) and the two together with the utility pole;
+  - a wrapped chocolate bean bun, a fridge of VOLT KING cans and Fizz Cola bottles, the owner's clay grave, painted robot and miniature bases.
+- Real brands, logos, artists' characters and the crude slogan were replaced with our own.
+- Surfaces cut from the photos: brown pole paint, grey box steel, black tiles, board-marked concrete, plaza paving, walkway floor, rust walls, shutter, bun, clay, paint-stained bench, plank and end-grain bases, flock, rubble, ivy.
