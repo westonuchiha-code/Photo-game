@@ -1455,3 +1455,9 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - a wrapped chocolate bean bun, a fridge of VOLT KING cans and Fizz Cola bottles, the owner's clay grave, painted robot and miniature bases.
 - Real brands, logos, artists' characters and the crude slogan were replaced with our own.
 - Surfaces cut from the photos: brown pole paint, grey box steel, black tiles, board-marked concrete, plaza paving, walkway floor, rust walls, shutter, bun, clay, paint-stained bench, plank and end-grain bases, flock, rubble, ivy.
+
+## 157. Roads, part 2: bus boxes, alleys, court car parks, a footbridge
+- Bus stops: a yellow kerbside box with BUS STOP painted in it at every shelter (district.js, same rule street92 uses to place the shelters); no parking ticks inside it.
+- Back alleys (phone area): a grated drain channel down the middle, puddles, down-pipes and a pipe run on both walls, air-conditioner boxes up on the far wall, cables sagging overhead.
+- Back-court bays are now little car parks: concrete wheel stops, a pay machine ($1 / HR) and a RESIDENTS ONLY sign (others towed, 555-0142).
+- A steel footbridge over the street in Midtown at (211, -84) (`src/models/footbridge.js`, also in the library). Its deck at 5.2 m and two stairs with landings run along the kerb in the parking lane. You can climb up, cross and come down. Walking or driving under it still works: floors now get the walker's last height and only hold someone already up there (`walk.ground` in phone.js). Colliders with a height range keep street-level walkers and cars out from under the low end of the stairs.

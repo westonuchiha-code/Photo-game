@@ -13,6 +13,7 @@ import { fontsReady } from './fonts.js';
 import { WalkControls } from './walk.js';
 import { makeStreamer, mergeStatic } from './stream.js';
 import { makeDistrict, configureDistrict, GRID } from './models/district.js';
+import { makeFootbridge } from './models/footbridge.js';
 import { placeStreetServices } from './models/street92.js';
 import { makeInteriors } from './interiors.js';
 import { makePeople, makePerson, makeCharacter, CHARACTERS } from './models/people96.js';
@@ -76,7 +77,7 @@ const drive = makeDriver2({ scene, camera, areas: driveAreas, colliders, ground:
 const carInfo = { x: 0, z: 0, vx: 0, vz: 0, h: 0, half: null, onHit: (speed, dead, x, z) => { const S = drive.state; S.vx *= 0.94; S.vz *= 0.94; S.shake = Math.min(1, S.shake + 0.25); if (drive.car) drive.hurt(drive.car, 4 + speed * 0.6, x, z, 0.7);
   crime(dead ? 1.5 : 0.6);
   /* everyone near enough to see it remembers, and the area hears */ if (A && A.people) talk.witness(A.people.list.filter((q) => q.active && Math.hypot(q.mesh.position.x - x, q.mesh.position.z - z) < 25).map((q) => 'p:' + A.id + ':' + q.seed), A.id, dead);   /* (a person dents a car; it takes a wall to wreck one) */ } };
-walk.ground = (x, z, prevY) => { if (!A) return 0; if (A.ground) return A.ground(x, z, prevY); for (const [x0, x1, z0, z1, y] of A.floors) if (x > x0 && x < x1 && z > z0 && z < z1) return typeof y === 'function' ? y(x, z) : y; return A.interiors.floorY(x, z) ?? A.district.userData.floorY(x, z) ?? 0; };
+walk.ground = (x, z, prevY) => { if (!A) return 0; if (A.ground) return A.ground(x, z, prevY); for (const [x0, x1, z0, z1, y] of A.floors) if (x > x0 && x < x1 && z > z0 && z < z1) { const v = typeof y === 'function' ? y(x, z, prevY) : y; if (v !== undefined) return v; } return A.interiors.floorY(x, z) ?? A.district.userData.floorY(x, z) ?? 0; };
 
 // ---- the market in Old Town South (the Freshway grocery the area already has): somebody on the till, things on the
 // counter that can be bought from them or simply taken, and the stock, signs and animals that belong round such a place
@@ -158,7 +159,7 @@ async function dressPSX(S, district, interiors, id, root) { let q = id === 'east
 // when you cross: you (or your car) arrive at the spot you left. `exits`: where an area hands over to another.
 const RING_W = { n: 121, s: -121, e: 282, hw: 9 }, RING_E = { n: 121, s: -121, e: 450, hw: 9 };
 const AREAS = {
-  west: { name: 'Midtown', xs: [75, 161, 245], zs: [-84, 0, 84], ring: RING_W, lots: ['pottery', 'izakaya', 'ruins', 'pinkhouse', 'keigarage'], westStub: true,
+  west: { name: 'Midtown', xs: [75, 161, 245], zs: [-84, 0, 84], ring: RING_W, footbridges: [[211, -84]], lots: ['pottery', 'izakaya', 'ruins', 'pinkhouse', 'keigarage'], westStub: true,
     exits: [{ to: 'east', side: 'e', test: (x) => x > 262, label: 'Heading east' }, { to: 'south', side: 'w', test: (x) => x < 56.5, label: 'Walking into the old town', onFoot: true, spawn: [63.2, 2.0, Math.PI / 2] }], open: { e: true, w: true },
     cars: [['hatch', { color: '#b3242a', name: 'red hatch', plate: 'ELM 2K7' }, 157.4, 30, 0], ['kei', { color: '#a8d6c6', roofColor: '#f2f0ea', rim: 'steel', name: 'mint kei car', plate: 'ELM 55K', metal: 0.2 }, 157.4, 46, 0],
       ['sedan', { color: '#f0c41c', rim: 'steel', name: 'cab', plate: 'ELM T41', livery: LIVERIES.taxi, metal: 0.15 }, 120, 3.7, Math.PI / 2], ['pickup', { color: '#5e6e52', rim: 'alloy', name: 'pickup', plate: 'ELM 7P8', chromeGrille: true }, 204, -3.6, -Math.PI / 2],
@@ -286,6 +287,10 @@ function buildArea(id, carried) {
   S.put = (o) => { root.add(o); mergeStatic(o); return o; };   // (each set's fixed parts merge by material: far fewer things to draw)
   S.placeL = (o, x, z, ry = 0, y = 0.14) => { o.position.set(x, y, z); o.rotation.y = ry; const c = o.userData.collider; if (c) { const q = Math.round(ry / (Math.PI / 2)) & 3, [a0, b0, c0, c1] = c; const r = q === 0 ? [a0, b0, c0, c1] : q === 2 ? [-b0, -a0, -c1, -c0] : q === 1 ? [c0, c1, -b0, -a0] : [-c1, -c0, a0, b0]; S.rect(x + r[0], x + r[1], z + r[2], z + r[3]); } return S.put(o); };
   def.sites(S);
+  // a footbridge over the street (POLISH_NOTES 157): its deck and stairs are floors that only hold someone already up there
+  for (const [fx, fz] of def.footbridges || []) { const fb = makeFootbridge(); fb.position.set(fx, 0.012, fz); S.put(fb); const { floors, colliders: cs } = fb.userData.walk;
+    for (const [x0, x1, z0, z1, y] of floors) S.floors.push([fx + x0, fx + x1, fz + z0, fz + z1, (x, z, py) => y(x - fx, z - fz, py)]);
+    for (const c of cs) colliders.push({ ...c, minX: c.minX + fx, maxX: c.maxX + fx, minZ: c.minZ + fz, maxZ: c.maxZ + fz }); }
   walkAreas.push(...district.userData.areas, ...S.areas); driveAreas.push(...walkAreas);   // (cars keep this list: interiors are added to the walker's only)
   // someone serves behind the counter of every shop: made when its interior is built, gone when it is let go
   const onBuild = (e, g) => { const k = g.userData.keeper; if (!k || e.b.shop < 0 || !SHOP_KINDS[e.b.shop]) return; const body = makePerson(300 + e.b.index * 3 + (id === 'east' ? 1 : 0)); body.position.set(k[0], 0, k[1]); body.rotation.y = Math.PI; g.add(body);
