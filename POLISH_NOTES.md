@@ -1478,3 +1478,8 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - Neon over about a third of the shop doors (OPEN, BAR, 24H, KARAOKE, ROOMS, SNACK, NO VACANCY, LIVE). Each has a glow halo and a coloured pool on the pavement, and about 40% of them stutter and drop out.
 - One street lamp in nine is dying: its head and light pool are taken out of the instanced set and flicker on their own.
 - Low fog in two layers drifts slowly over every back court, every alley and the street under the railway.
+
+## 160. Shops stocked from the PSX packs (`src/shopstock.js`)
+- The plain coloured blocks on every shop's gondolas and wall shelf are swapped for PSX pack items that suit the shop, drawn as instances and sized to the slot. Examples: cans, bottles, sweets and packets in Lucky 8 Mart; game cases, controllers and a handheld in Pixel Games; tapes and DVDs in Video Rent 24; books in Town Books; coffee, pastries and cups in Blue Door Cafe; sausages, bread and watermelons at Fresh Cuts; shampoo and soap at the laundry, barber and pharmacy; tools, bulbs and torches at Maple Hardware; liquor at Red Lantern.
+- Some shops also get floor pieces by the front window: arcade cabinets and a crane game (Pixel Games), a bookshelf, a liquor shelf, a TV (video shop), jerry cans and a bucket (hardware), a cigarette machine (mart), stools (diner). Each has a collider.
+- Models load once in the background when the game starts. A shop built before they're ready keeps its blocks until the next time it's built.

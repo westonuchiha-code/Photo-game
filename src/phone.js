@@ -15,6 +15,8 @@ import { makeStreamer, mergeStatic } from './stream.js';
 import { makeDistrict, configureDistrict, GRID } from './models/district.js';
 import { makeFootbridge } from './models/footbridge.js';
 import { addNightMood } from './nightmood.js';
+import { preloadStock, restock } from './shopstock.js';
+setTimeout(() => preloadStock(), 1500);   // (the shelves' PSX stock: ready long before the first shop is walked into)
 import { makeViaduct, makeCommuterTrain, trainRunner } from './models/railway.js';
 import { placeStreetServices } from './models/street92.js';
 import { makeInteriors } from './interiors.js';
@@ -305,7 +307,7 @@ function buildArea(id, carried) {
     const [x, z] = e.W(k[0], k[1]); e.npc = { who: keeperOf(id, e.b.shop, e.b.index, body.userData.sex), x, z, mesh: body, reach: 2.9, room: e };
     // the goods on the shelves: real things that can be taken (what was taken stays gone for ten minutes)
     const key = id + ':' + e.b.index, gm = goneAt.get(key) || new Map(); for (const [s, tt] of gm) if (t - tt > 600) gm.delete(s); goneAt.set(key, gm);
-    e.goods = stockShop(g, SHOP_KINDS[e.b.shop], e.U, e.V, e.b.index, gm).map((q) => { const [wx, wz] = e.W(q.x, q.z); return { ...q, wx, wy: g.position.y + q.y, wz, key }; }); };
+    e.goods = stockShop(g, SHOP_KINDS[e.b.shop], e.U, e.V, e.b.index, gm).map((q) => { const [wx, wz] = e.W(q.x, q.z); return { ...q, wx, wy: g.position.y + q.y, wz, key }; }); restock(e, g, e.b.shop, colliders); };
   const interiors = makeInteriors({ scene: root, district, colliders, areas: walkAreas, onBuild });
   const addCar = ([type, opt, x, z, h]) => { const c = makeCar({ type, ...opt }); c.position.set(x, 0, z); c.rotation.y = h; root.add(c); drive.addCar(c, { name: opt.name }); };
   for (const c of S.cars) { if (carried && Math.hypot(c[2] - carried.position.x, c[3] - carried.position.z) < 6) continue; addCar(c); }
