@@ -51,6 +51,9 @@ export const LOTS = [
   { id: 'hearth', x0: 258, x1: 290, z0: 136, z1: 161, face: 's', built: true },   // Hearth Market (item 77)
   { id: 'calzone', x0: 300, x1: 312, z0: 150, z1: 161, face: 's', built: true },   // Calzone Kid takeout (item 80)
   { id: 'lotD', x0: 210, x1: 236, z0: -31, z1: -7, face: 's', built: true },   // canal walkway park (item 67)
+  { id: 'cabaret', x0: 197, x1: 225, z0: 64, z1: 77, face: 's', built: true },   // ivy cabaret + rust snack bar, under the railway (147)
+  { id: 'walkway', x0: 309, x1: 323, z0: 49, z1: 77, face: 's', built: true },   // covered night walkway to a café, under the railway (147)
+  { id: 'stationsq', x0: 372, x1: 408, z0: 91, z1: 112, face: 'n', built: true },   // Yomihara-higashi station square, under the platform (147)
 ];
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }

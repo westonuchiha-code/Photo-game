@@ -1495,3 +1495,12 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - A long stair with two landings runs down along the pavement from the platform's west end. You can climb to the platform and walk along it. The platform's edge, back and ends hold you in; down on the street you walk under it as normal.
 - The eastbound train slows to a halt with its middle at the platform, waits 14 s, then pulls away. Westbound it runs straight through (the platform is on the eastbound side only).
 - Library: "Station On Viaduct" and "Station" under Elevated railway.
+
+## 162. The latest photo batch placed in the phone game (`src/photosets.js`)
+- Three new reserved lots in district.js:
+  - Cabaret: Midtown, x 197–225 on Mill Rd, under the railway. The ivy cabaret, rust snack bar and utility pole (makeCabaretCorner) face the street, with the bus stop in front.
+  - Walkway: Eastside, x 309–323. The covered night walkway runs in from Mill Rd under the railway to the café. Its point lights are dropped in the game; the lit beams and windows carry it.
+  - Stationsq: Eastside, x 372–408, z 91–112. The station square is turned to face the street under the platform, at 0.9 scale, with its fascia renamed 夜見原東駅 Yomihara-higashi Station and the model's own people removed (the town's crowd walks through instead).
+- Each set has its colliders, walkable areas and floor height.
+- Pavements: sticker-papered poles (both kinds) near the kerb and grey hashtag boxes against the building line, here and there along the east-west streets. They go through the PSX dressing's put, so nothing is placed in the way of doors, furniture or cars.
+- Lucky 8 Mart: the open drinks fridge by the window and a little pile of wrapped bean buns on the counter.

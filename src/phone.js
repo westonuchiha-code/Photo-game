@@ -15,6 +15,7 @@ import { makeStreamer, mergeStatic } from './stream.js';
 import { makeDistrict, configureDistrict, GRID } from './models/district.js';
 import { makeFootbridge } from './models/footbridge.js';
 import { addNightMood } from './nightmood.js';
+import { placePhotoSets, pavementProps } from './photosets.js';
 import { preloadStock, restock } from './shopstock.js';
 setTimeout(() => preloadStock(), 1500);   // (the shelves' PSX stock: ready long before the first shop is walked into)
 import { makeViaduct, makeCommuterTrain, trainRunner, makeStation } from './models/railway.js';
@@ -158,12 +159,13 @@ async function dressPSX(S, district, interiors, id, root) { let q = id === 'east
   // a street-name post on one corner of every junction
   const NSN = { 75: 'ELM ST', 161: 'CEDAR AVE', 245: 'BIRCH ST', 329: 'WILLOW AVE', 413: 'ASH ST' }, EWN = { '-84': 'LAKE RD', 0: 'MAIN ST', 84: 'MILL RD' };
   for (const x of GRID.xs) for (const z of GRID.zs) { const nn = NSN[x] || 'OAK ST', en = EWN[z] || 'PINE RD'; for (const [sx, sz, d] of [[1, 1, 1.2], [-1, 1, 1.2], [1, -1, 1.2], [-1, -1, 1.2], [1, 1, 0.6], [-1, -1, 0.6]]) { const o = await put(() => PXT.makePxStreetCorner(nn, en, String(Math.abs(Math.round(z)) * 10 + 100), String(Math.round(x) * 10)), x + sx * (GRID.road + d), z + sz * (GRID.road + d), 0, S.SW, true, 0.08); if (o) break; } }
+  n += await pavementProps(put, GRID, r);
   console.log('psx dressing', id, n); }
 // ---- the areas. Both are halves of the big town's district, at the same coordinates, so a street keeps its place
 // when you cross: you (or your car) arrive at the spot you left. `exits`: where an area hands over to another.
 const RING_W = { n: 121, s: -121, e: 282, hw: 9 }, RING_E = { n: 121, s: -121, e: 450, hw: 9 };
 const AREAS = {
-  west: { name: 'Midtown', xs: [75, 161, 245], zs: [-84, 0, 84], ring: RING_W, footbridges: [[211, -84]], viaducts: [{ z: 84, x0: 20, x1: 310 }], lots: ['pottery', 'izakaya', 'ruins', 'pinkhouse', 'keigarage'], westStub: true,
+  west: { name: 'Midtown', xs: [75, 161, 245], zs: [-84, 0, 84], ring: RING_W, footbridges: [[211, -84]], viaducts: [{ z: 84, x0: 20, x1: 310 }], lots: ['pottery', 'izakaya', 'ruins', 'pinkhouse', 'keigarage', 'cabaret'], westStub: true,
     exits: [{ to: 'east', side: 'e', test: (x) => x > 262, label: 'Heading east' }, { to: 'south', side: 'w', test: (x) => x < 56.5, label: 'Walking into the old town', onFoot: true, spawn: [63.2, 2.0, Math.PI / 2] }], open: { e: true, w: true },
     cars: [['hatch', { color: '#b3242a', name: 'red hatch', plate: 'ELM 2K7' }, 157.4, 30, 0], ['kei', { color: '#a8d6c6', roofColor: '#f2f0ea', rim: 'steel', name: 'mint kei car', plate: 'ELM 55K', metal: 0.2 }, 157.4, 46, 0],
       ['sedan', { color: '#f0c41c', rim: 'steel', name: 'cab', plate: 'ELM T41', livery: LIVERIES.taxi, metal: 0.15 }, 120, 3.7, Math.PI / 2], ['pickup', { color: '#5e6e52', rim: 'alloy', name: 'pickup', plate: 'ELM 7P8', chromeGrille: true }, 204, -3.6, -Math.PI / 2],
@@ -186,7 +188,7 @@ const AREAS = {
       stand(S, 'potter', 108.0, -13.0, 0, 0.16); stand(S, 'host', 118.3, -6.0, 0, S.SW);
       const hank = makeCharacter(CHARACTERS.hank); hank.position.set(166.4, S.SW, 25.5); hank.rotation.y = Math.PI * 0.82; S.root.add(hank); colliders.push({ type: 'circle', x: 166.4, z: 25.5, r: 0.3 }); S.npcs.push({ who: character('hank'), x: 166.4, z: 25.5, mesh: hank, reach: 2.4 });
       S.tick = (dt) => { const hb = hank.userData.bones, dx = camera.position.x - hank.position.x, dz = camera.position.z - hank.position.z; if (dx * dx + dz * dz < 144) { let a = Math.atan2(dx, dz) - hank.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); const want = Math.max(-1.1, Math.min(1.1, a)); hb.head.rotation.y += (want * 0.7 - hb.head.rotation.y) * Math.min(1, dt * 5); hb.neck.rotation.y = hb.head.rotation.y * 0.4; } }; } },
-  east: { name: 'Eastside', xs: [245, 329, 413], zs: [-84, 0, 84], ring: RING_E, viaducts: [{ z: 84, x0: 225, x1: 470, station: { x0: 354, x1: 412 } }], lots: ['gallery', 'temple', 'pocketpark', 'nakamachi'], westStub: true,
+  east: { name: 'Eastside', xs: [245, 329, 413], zs: [-84, 0, 84], ring: RING_E, viaducts: [{ z: 84, x0: 225, x1: 470, station: { x0: 354, x1: 412 } }], lots: ['gallery', 'temple', 'pocketpark', 'nakamachi', 'walkway', 'stationsq'], westStub: true,
     exits: [{ to: 'west', side: 'w', test: (x) => x < 229, label: 'Heading west' }], open: { w: true },
     cars: [['sedan', { color: '#7a1c22', name: 'maroon sedan', plate: 'ELM 5M3', rim: 'alloy' }, 325.4, 30, 0], ['hatch', { color: '#e8e2d0', name: 'cream hatch', plate: 'ELM 1H8', rim: 'steel' }, 290, 3.7, Math.PI / 2], ['kei', { color: '#3a6a8a', name: 'blue kei car', plate: 'ELM 7K2', rim: 'steel' }, 332.6, -44, Math.PI]],
     sites(S) { stand(S, 'attendant', 339.6, 10.6, Math.PI, 0.16); stand(S, 'keeper', 389.6, -8.6, 0, 0.08);
@@ -291,6 +293,7 @@ function buildArea(id, carried) {
   S.put = (o) => { root.add(o); mergeStatic(o); return o; };   // (each set's fixed parts merge by material: far fewer things to draw)
   S.placeL = (o, x, z, ry = 0, y = 0.14) => { o.position.set(x, y, z); o.rotation.y = ry; const c = o.userData.collider; if (c) { const q = Math.round(ry / (Math.PI / 2)) & 3, [a0, b0, c0, c1] = c; const r = q === 0 ? [a0, b0, c0, c1] : q === 2 ? [-b0, -a0, -c1, -c0] : q === 1 ? [c0, c1, -b0, -a0] : [-c1, -c0, a0, b0]; S.rect(x + r[0], x + r[1], z + r[2], z + r[3]); } return S.put(o); };
   def.sites(S);
+  S.colliders = colliders; placePhotoSets(S, id);   // (the latest photo batch: POLISH_NOTES 162)
   // an elevated railway along a street (POLISH_NOTES 158): piers clear of the junctions and the bus stops, a train now and then
   for (const vd of def.viaducts || []) { const j = def.zs.indexOf(vd.z), RH = GRID.road, buses = []; def.xs.slice(0, -1).forEach((x, i) => { if (vd.z !== 0 && (i * 3 + j * 5) % 4 < 2) buses.push((x + def.xs[i + 1]) / 2); });
     const v = makeViaduct({ x0: vd.x0, x1: vd.x1, z: vd.z, road: RH, gap: vd.station ? [vd.station.x0, vd.station.x1] : null, skip: (x) => def.xs.some((q) => Math.abs(x - q) < RH + 6) || buses.some((q) => Math.abs(x - q) < 9.5) }); v.position.y = 0.012; S.put(v); colliders.push(...v.userData.colliders);

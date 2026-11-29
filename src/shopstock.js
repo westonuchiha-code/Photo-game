@@ -12,6 +12,7 @@ import * as RES from './models/psx_residential.js';
 import * as FURN from './models/psx_furniture.js';
 import * as UTIL from './models/psx_utilities.js';
 import * as CONS from './models/psx_construction.js';
+import { makeDrinkFridge, makeBeanBun } from './models/props147.js';
 
 const ALL = { ...FOOD, ...ELEC, ...MISC, ...RES, ...FURN, ...UTIL, ...CONS };
 // shelf stock for each of district.js SHOPS (same order)
@@ -58,4 +59,7 @@ export function restock(e, g, shop, colliders) { const list = SHELF[shop]; if (!
   for (const nm of fl) { const c = cache.get(nm), bs = c.box.getSize(new THREE.Vector3()), w = bs.x; if (bs.z > 1.25) continue; const cx = x + dir * w / 2; if (Math.abs(cx - e.doorX) < w / 2 + 0.9) break; const cz = 0.16 + bs.z / 2 + 0.02;
     const o = new THREE.Group(); for (const part of c.parts) { const mm = new THREE.Mesh(part.geo, part.mat); mm.matrixAutoUpdate = false; mm.matrix.copy(part.m); mm.castShadow = true; o.add(mm); } o.position.set(cx - (c.box.min.x + c.box.max.x) / 2, -c.box.min.y, cz - (c.box.min.z + c.box.max.z) / 2); g.add(o);
     const [p0x, p0z] = e.W(cx - w / 2, cz - bs.z / 2), [p1x, p1z] = e.W(cx + w / 2, cz + bs.z / 2), col = { type: 'box', minX: Math.min(p0x, p1x), maxX: Math.max(p0x, p1x), minZ: Math.min(p0z, p1z), maxZ: Math.max(p0z, p1z) }; colliders.push(col); e.cols.push(col); x += dir * (w + 0.15); }
+  // the mart (from the owner's photos): an open drinks fridge by the window, and a little pile of bean buns on the counter
+  if (shop === 4) { const fw = 0.8, cx = x + dir * fw / 2; if (Math.abs(cx - e.doorX) > fw / 2 + 0.9 && cx > 0.4 && cx < e.U - 0.4) { const f = makeDrinkFridge(); f.position.set(cx, 0, 0.5); g.add(f); const [p0x, p0z] = e.W(cx - 0.4, 0.18), [p1x, p1z] = e.W(cx + 0.4, 0.82), col = { type: 'box', minX: Math.min(p0x, p1x), maxX: Math.max(p0x, p1x), minZ: Math.min(p0z, p1z), maxZ: Math.max(p0z, p1z) }; colliders.push(col); e.cols.push(col); }
+    const cw = Math.min(3.2, e.U - 2.4), ccx = e.U - 0.1 - 0.6 - cw / 2, ccz = e.V - 0.1 - 1.5; for (let i = 0; i < 4; i++) { const b = makeBeanBun(); b.position.set(ccx - cw / 2 + 0.3 + (i % 2) * 0.22, 0.96 + Math.floor(i / 2) * 0.07, ccz + 0.05 + (i % 2) * 0.03); b.rotation.y = 0.3 + i * 0.4; g.add(b); } }
   return n; }
