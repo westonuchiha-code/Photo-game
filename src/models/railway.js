@@ -70,7 +70,8 @@ export function trainRunner(train, { x0, x1, tracks, y, speed = 15, wait = [35, 
     // eastbound (the platform side) it stops at the station: slows to a halt with its middle at `stop`, waits, pulls away
     if (stop !== null && dir > 0 && !served) { const d = stop - (x + len / 2); if (stopped > 0) { stopped -= dt; v = 0; if (stopped <= 0) served = true; } else { v = Math.min(speed, Math.sqrt(Math.max(0, 2 * 1.1 * d)) + 0.3); if (d < 0.08) { stopped = dwell; v = 0; } } }
     else v = Math.min(speed, v + 1.0 * dt);
-    x += dir * v * dt; train.position.x = x; if ((dir > 0 && x > x1) || (dir < 0 && x < x0 - len)) { idle = true; train.visible = false; dir = -dir; t = -(wait[0] + Math.random() * (wait[1] - wait[0])); } } }; }
+    x += dir * v * dt; train.position.x = x; if ((dir > 0 && x > x1) || (dir < 0 && x < x0 - len)) { idle = true; train.visible = false; dir = -dir; t = -(wait[0] + Math.random() * (wait[1] - wait[0])); } },
+    get stopped() { return stopped > 0; }, get dwellLeft() { return stopped; }, get running() { return !idle; }, get x() { return x + len / 2; }, get dir() { return dir; } }; }
 
 // ---- an elevated station (POLISH_NOTES 161): a side platform cantilevered out over the pavement on the +z side of the
 // line, level with the train floor; canopy, name boards, benches, ticket machines, a fence with posters (ours), and a
@@ -91,8 +92,9 @@ export function makeStation({ x0 = -20, x1 = 40, z = 0, road = 5, walk = 7, deck
   const board = new THREE.MeshStandardMaterial({ roughness: 0.4, map: canvasT(640, 160, (c, w, h) => { c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a7a4a'; c.fillRect(0, 118, w, 16); text(c, '夜見原東', w / 2, 52, 'bold 62px sans-serif', '#1a1a1c'); text(c, 'Yomihara-higashi', w / 2, 100, 'bold 24px Arial', '#1a1a1c'); text(c, '← 夜見原 Yomihara', 110, 148, 'bold 15px Arial', '#f4f2ea'); text(c, 'Minatomachi 港町 →', w - 110, 148, 'bold 15px Arial', '#f4f2ea'); }), emissive: '#3a3a30' });
   for (const x of [x0 + 12, xm, x1 - 12]) { for (const s of [-0.9, 0.9]) B(0.03, 0.5, 0.03, steel, x + s, PY + 2.85, (pz0 + pz1) / 2, g); const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.06), [steel, steel, steel, steel, board, board]); b.position.set(x, PY + 2.3, (pz0 + pz1) / 2); g.add(b); }
   // benches and ticket machines
+  const machines = [];
   for (const x of [x0 + 18, xm + 6, x1 - 20]) { B(1.6, 0.06, 0.42, plain('#c8a03a', { roughness: 0.5 }), x, PY + 0.45, pz1 - 0.55, g); B(1.6, 0.4, 0.05, plain('#c8a03a', { roughness: 0.5 }), x, PY + 0.7, pz1 - 0.32, g); for (const s of [-0.7, 0.7]) B(0.05, 0.45, 0.4, steel, x + s, PY + 0.22, pz1 - 0.55, g); colliders.push({ type: 'box', minX: x - 0.82, maxX: x + 0.82, minZ: pz1 - 0.8, maxZ: pz1, y0: PY - 0.5, y1: PY + 2 }); }
-  for (let i = 0; i < 2; i++) { const x = x0 + 2.2 + i * 0.9, mz = pz1 - 0.45; B(0.7, 1.5, 0.5, plain('#2a6a8a', { roughness: 0.4, metalness: 0.3 }), x, PY + 0.75, mz, g); B(0.5, 0.35, 0.02, new THREE.MeshStandardMaterial({ color: '#9ad8c8', emissive: '#3a8a7a', roughness: 0.3 }), x, PY + 1.15, mz - 0.26, g); colliders.push({ type: 'box', minX: x - 0.38, maxX: x + 0.38, minZ: mz - 0.28, maxZ: mz + 0.28, y0: PY - 0.5, y1: PY + 2 }); }
+  for (let i = 0; i < 2; i++) { const x = x0 + 2.2 + i * 0.9, mz = pz1 - 0.45; B(0.7, 1.5, 0.5, plain('#2a6a8a', { roughness: 0.4, metalness: 0.3 }), x, PY + 0.75, mz, g); B(0.5, 0.35, 0.02, new THREE.MeshStandardMaterial({ color: '#9ad8c8', emissive: '#3a8a7a', roughness: 0.3 }), x, PY + 1.15, mz - 0.26, g); colliders.push({ type: 'box', minX: x - 0.38, maxX: x + 0.38, minZ: mz - 0.28, maxZ: mz + 0.28, y0: PY - 0.5, y1: PY + 2 }); machines.push([x, PY + 0.75, mz]); }
   // the stair: down along the pavement from x0 toward -x, in the band next to the building fronts
   const SW = 1.6, zc = pz1 - SW / 2 - 0.05, sz0 = zc - SW / 2, sz1 = zc + SW / 2, STEP = 0.175, TREAD = 0.28, LAND = 1.4, n = Math.round(PY / STEP), per = Math.ceil(n / 3), run = n * TREAD + 2 * LAND;
   const sy = (u) => { let y = PY, k = 0; for (let f = 0; f < 3; f++) { const steps = Math.min(per, n - k), r0 = f * (per * TREAD + LAND); if (u < r0 + steps * TREAD) return Math.max(0, y - Math.max(0, u - r0) / TREAD * STEP); y -= steps * STEP; k += steps; if (u < r0 + steps * TREAD + LAND) return Math.max(0, y); } return 0; };
@@ -105,7 +107,7 @@ export function makeStation({ x0 = -20, x1 = 40, z = 0, road = 5, walk = 7, deck
   floors.push([x0, x1, pz0, pz1, (x, zz, py) => (py === undefined || py > PY - 2 ? PY : undefined)]);
   const P = { y0: PY - 0.6, y1: PY + 3 }; colliders.push({ type: 'box', minX: x0, maxX: x1, minZ: pz0 - 0.06, maxZ: pz0 + 0.12, ...P }, { type: 'box', minX: x0, maxX: x1, minZ: pz1 - 0.12, maxZ: pz1 + 0.06, ...P }, { type: 'box', minX: x1 - 0.06, maxX: x1 + 0.06, minZ: pz0, maxZ: pz1, ...P }, { type: 'box', minX: x0 - 0.06, maxX: x0 + 0.06, minZ: pz0, maxZ: sz0, ...P });
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  g.userData = { floors, colliders, stop: xm, PY }; return g; }
+  g.userData = { floors, colliders, stop: xm, PY, machines }; return g; }
 
 // library views: a 70 m stretch over a strip of road, and the train standing on it
 export function makeViaductSection() { const g = new THREE.Group(); const v = makeViaduct({ x0: -35, x1: 35, z: 0, road: 5 }); g.add(v); const r = new THREE.Mesh(new THREE.PlaneGeometry(70, 10), plain('#3a3c40', { roughness: 0.95 })); r.rotation.x = -PI / 2; r.position.y = 0.005; g.add(r); for (const s of [-1, 1]) B(70, 0.14, 2, plain('#8a8680', { roughness: 0.9 }), 0, 0.07, s * 6, g); return g; }

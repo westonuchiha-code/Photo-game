@@ -44,7 +44,10 @@ function load(name) { if (cache.has(name) || pending.has(name)) return pending.g
 export function preloadStock() { const names = new Set([...SHELF.flat(), ...Object.values(FLOOR).flat()]); return Promise.all([...names].map(load)); }
 
 const hash = (i, s) => { let h = (i * 374761393 + s * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return h / 4294967296; };
-export function restock(e, g, shop, colliders) { const list = SHELF[shop]; if (!list) return 0;
+// what the floor pieces sound like (mood/elec.js plays e.hums while the shop is built)
+const HUM = { Arcade01: ['arcade_attract_loop', 0.22], Arcade02: ['arcade_attract_loop', 0.22], CraneGame01: ['arcade_attract_loop', 0.16], Television01a: ['tv_static', 0.08], VendingMachineCigarettes01: ['appliance_vending_machine', 0.12], DrinkFridge: ['fridge_hum', 0.14] };
+function hum(e, nm, lx, lz) { const h = HUM[nm]; if (!h) return; const [x, z] = e.W(lx, lz); (e.hums || (e.hums = [])).push({ s: h[0], x, y: 1.2, z, vol: h[1], range: 14, room: e }); }
+export function restock(e, g, shop, colliders) { e.hums = []; const list = SHELF[shop]; if (!list) return 0;
   let im = null; g.traverse((o) => { if (o.isInstancedMesh && o.geometry.type === 'BoxGeometry' && !im) im = o; }); if (!im) return 0;
   const ready = list.filter((n) => cache.get(n)); if (list.length && !ready.length) return 0;   // (still loading: the blocks stay this time)
   const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), byModel = new Map();
@@ -58,8 +61,8 @@ export function restock(e, g, shop, colliders) { const list = SHELF[shop]; if (!
   const fl = (FLOOR[shop] || []).filter((nm) => cache.get(nm)); let x = e.doorX < e.U / 2 ? e.U - 0.3 : 0.3; const dir = e.doorX < e.U / 2 ? -1 : 1;
   for (const nm of fl) { const c = cache.get(nm), bs = c.box.getSize(new THREE.Vector3()), w = bs.x; if (bs.z > 1.25) continue; const cx = x + dir * w / 2; if (Math.abs(cx - e.doorX) < w / 2 + 0.9) break; const cz = 0.16 + bs.z / 2 + 0.02;
     const o = new THREE.Group(); for (const part of c.parts) { const mm = new THREE.Mesh(part.geo, part.mat); mm.matrixAutoUpdate = false; mm.matrix.copy(part.m); mm.castShadow = true; o.add(mm); } o.position.set(cx - (c.box.min.x + c.box.max.x) / 2, -c.box.min.y, cz - (c.box.min.z + c.box.max.z) / 2); g.add(o);
-    const [p0x, p0z] = e.W(cx - w / 2, cz - bs.z / 2), [p1x, p1z] = e.W(cx + w / 2, cz + bs.z / 2), col = { type: 'box', minX: Math.min(p0x, p1x), maxX: Math.max(p0x, p1x), minZ: Math.min(p0z, p1z), maxZ: Math.max(p0z, p1z) }; colliders.push(col); e.cols.push(col); x += dir * (w + 0.15); }
+    const [p0x, p0z] = e.W(cx - w / 2, cz - bs.z / 2), [p1x, p1z] = e.W(cx + w / 2, cz + bs.z / 2), col = { type: 'box', minX: Math.min(p0x, p1x), maxX: Math.max(p0x, p1x), minZ: Math.min(p0z, p1z), maxZ: Math.max(p0z, p1z) }; colliders.push(col); e.cols.push(col); hum(e, nm, cx, cz); x += dir * (w + 0.15); }
   // the mart (from the owner's photos): an open drinks fridge by the window, and a little pile of bean buns on the counter
-  if (shop === 4) { const fw = 0.8, cx = x + dir * fw / 2; if (Math.abs(cx - e.doorX) > fw / 2 + 0.9 && cx > 0.4 && cx < e.U - 0.4) { const f = makeDrinkFridge(); f.position.set(cx, 0, 0.5); g.add(f); const [p0x, p0z] = e.W(cx - 0.4, 0.18), [p1x, p1z] = e.W(cx + 0.4, 0.82), col = { type: 'box', minX: Math.min(p0x, p1x), maxX: Math.max(p0x, p1x), minZ: Math.min(p0z, p1z), maxZ: Math.max(p0z, p1z) }; colliders.push(col); e.cols.push(col); }
+  if (shop === 4) { const fw = 0.8, cx = x + dir * fw / 2; if (Math.abs(cx - e.doorX) > fw / 2 + 0.9 && cx > 0.4 && cx < e.U - 0.4) { const f = makeDrinkFridge(); f.position.set(cx, 0, 0.5); g.add(f); hum(e, 'DrinkFridge', cx, 0.5); const [p0x, p0z] = e.W(cx - 0.4, 0.18), [p1x, p1z] = e.W(cx + 0.4, 0.82), col = { type: 'box', minX: Math.min(p0x, p1x), maxX: Math.max(p0x, p1x), minZ: Math.min(p0z, p1z), maxZ: Math.max(p0z, p1z) }; colliders.push(col); e.cols.push(col); }
     const cw = Math.min(3.2, e.U - 2.4), ccx = e.U - 0.1 - 0.6 - cw / 2, ccz = e.V - 0.1 - 1.5; for (let i = 0; i < 4; i++) { const b = makeBeanBun(); b.position.set(ccx - cw / 2 + 0.3 + (i % 2) * 0.22, 0.96 + Math.floor(i / 2) * 0.07, ccz + 0.05 + (i % 2) * 0.03); b.rotation.y = 0.3 + i * 0.4; g.add(b); } }
   return n; }

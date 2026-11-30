@@ -27,6 +27,7 @@ import { SHOP_KINDS, ITEM } from './npc/lines.js';
 import { makeBooth, makeShopMenu } from './shop/bodyshop.js';
 import { makeTraffic } from './vehicle/traffic.js';
 import { makeSound } from './mood/sound.js';
+import { makeElec } from './mood/elec.js';
 import { makeHands } from './player/hands.js';
 import { makeMap } from './player/map.js';
 import { stockShop, makeGood } from './shop/goods.js';
@@ -159,7 +160,7 @@ async function dressPSX(S, district, interiors, id, root) { let q = id === 'east
   // a street-name post on one corner of every junction
   const NSN = { 75: 'ELM ST', 161: 'CEDAR AVE', 245: 'BIRCH ST', 329: 'WILLOW AVE', 413: 'ASH ST' }, EWN = { '-84': 'LAKE RD', 0: 'MAIN ST', 84: 'MILL RD' };
   for (const x of GRID.xs) for (const z of GRID.zs) { const nn = NSN[x] || 'OAK ST', en = EWN[z] || 'PINE RD'; for (const [sx, sz, d] of [[1, 1, 1.2], [-1, 1, 1.2], [1, -1, 1.2], [-1, -1, 1.2], [1, 1, 0.6], [-1, -1, 0.6]]) { const o = await put(() => PXT.makePxStreetCorner(nn, en, String(Math.abs(Math.round(z)) * 10 + 100), String(Math.round(x) * 10)), x + sx * (GRID.road + d), z + sz * (GRID.road + d), 0, S.SW, true, 0.08); if (o) break; } }
-  n += await pavementProps(put, GRID, r);
+  n += await pavementProps(put, GRID, r, S.hum);
   console.log('psx dressing', id, n); }
 // ---- the areas. Both are halves of the big town's district, at the same coordinates, so a street keeps its place
 // when you cross: you (or your car) arrive at the spot you left. `exits`: where an area hands over to another.
@@ -290,6 +291,7 @@ function buildArea(id, carried) {
   for (const ex of def.exits) for (const z of def.zs) { if (ex.side === 'e') signpost(root, AREAS[ex.to].name + '  \u2192', def.ring.e - 26, z - 6.1, Math.PI / 2, SW); if (ex.side === 'w') signpost(root, '\u2190  ' + AREAS[ex.to].name, def.xs[0] - 12, z + 6.1, Math.PI / 2, SW); }
   // the hand-built places on this area's reserved lots
   const S = { root, SW, areas: [], floors: [], npcs: [], cars: def.cars.slice(), tick: null, rect: (x0, x1, z0, z1) => colliders.push({ type: 'box', minX: x0, maxX: x1, minZ: z0, maxZ: z1 }) };
+  S.hum = [];   // what hums, buzzes and beeps here (mood/elec.js)
   S.put = (o) => { root.add(o); mergeStatic(o); return o; };   // (each set's fixed parts merge by material: far fewer things to draw)
   S.placeL = (o, x, z, ry = 0, y = 0.14) => { o.position.set(x, y, z); o.rotation.y = ry; const c = o.userData.collider; if (c) { const q = Math.round(ry / (Math.PI / 2)) & 3, [a0, b0, c0, c1] = c; const r = q === 0 ? [a0, b0, c0, c1] : q === 2 ? [-b0, -a0, -c1, -c0] : q === 1 ? [c0, c1, -b0, -a0] : [-c1, -c0, a0, b0]; S.rect(x + r[0], x + r[1], z + r[2], z + r[3]); } return S.put(o); };
   def.sites(S);
@@ -297,10 +299,18 @@ function buildArea(id, carried) {
   // an elevated railway along a street (POLISH_NOTES 158): piers clear of the junctions and the bus stops, a train now and then
   for (const vd of def.viaducts || []) { const j = def.zs.indexOf(vd.z), RH = GRID.road, buses = []; def.xs.slice(0, -1).forEach((x, i) => { if (vd.z !== 0 && (i * 3 + j * 5) % 4 < 2) buses.push((x + def.xs[i + 1]) / 2); });
     const v = makeViaduct({ x0: vd.x0, x1: vd.x1, z: vd.z, road: RH, gap: vd.station ? [vd.station.x0, vd.station.x1] : null, skip: (x) => def.xs.some((q) => Math.abs(x - q) < RH + 6) || buses.some((q) => Math.abs(x - q) < 9.5) }); v.position.y = 0.012; S.put(v); colliders.push(...v.userData.colliders);
-    let stop = null; if (vd.station) { const st = makeStation({ ...vd.station, z: vd.z, road: RH, walk: GRID.walk, deckY: v.userData.deckY }); st.position.y = 0.012; S.put(st); stop = st.userData.stop; for (const f of st.userData.floors) S.floors.push(f); colliders.push(...st.userData.colliders); }
-    const tr = makeCommuterTrain(); root.add(tr); const run = trainRunner(tr, { x0: vd.x0, x1: vd.x1, tracks: v.userData.tracks, y: v.userData.deckY + 0.012, stop }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); run.tick(dt); }; }
+    let stop = null; if (vd.station) { const st = makeStation({ ...vd.station, z: vd.z, road: RH, walk: GRID.walk, deckY: v.userData.deckY }); st.position.y = 0.012; S.put(st); stop = st.userData.stop; for (const f of st.userData.floors) S.floors.push(f); colliders.push(...st.userData.colliders); for (const [x, y, z] of st.userData.machines) S.hum.push({ s: 'appliance_vending_machine', x, y, z, vol: 0.14, range: 7 }); }
+    const tr = makeCommuterTrain(); root.add(tr); const run = trainRunner(tr, { x0: vd.x0, x1: vd.x1, tracks: v.userData.tracks, y: v.userData.deckY + 0.012, stop }), prev = S.tick; let wasStopped = false;
+    S.tick = (dt) => { if (prev) prev(dt); run.tick(dt); if (run.stopped !== wasStopped) { wasStopped = run.stopped; const o = { x: run.x, y: tr.position.y + 1.5, z: tr.position.z, range: 70 };   // the platform chime as it pulls in, the door chime as the doors open and shut
+      if (wasStopped) { elec.play('station_chime', { ...o, vol: 0.5 }); setTimeout(() => elec.play('train_door_chime', { ...o, vol: 0.45 }), 2600); } else elec.play('train_door_chime', { ...o, vol: 0.45 }); } }; }
   // night mood (POLISH_NOTES 159): wet roads, puddles, shop light on the pavements, neon, dying lamps, low fog
-  { const nm = addNightMood({ root, district, def, grid: GRID }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); nm.tick(dt); }; }
+  { const nm = addNightMood({ root, district, def, grid: GRID }), prev = S.tick; S.tick = (dt) => { if (prev) prev(dt); nm.tick(dt); };
+    for (const sg of nm.signs) S.hum.push({ s: 'light_neon_buzz', x: sg.x, y: sg.y, z: sg.z, vol: 0.16, range: 11, gate: sg.bad ? () => sg.st : null, click: sg.bad ? 'electric_spark_zap' : null, clickVol: 0.06 });
+    district.userData.lampPosts.forEach(([x, z], i) => { if (i % 9 !== 4) S.hum.push({ s: 'lamp_buzz', x, y: 5, z, vol: 0.05, range: 7 }); });
+    for (const d of nm.dying) S.hum.push({ s: 'lamp_buzz', x: d.x, y: 5, z: d.z, vol: 0.16, range: 12, gate: () => d.st, click: 'relay_click', clickVol: 0.25 }); }
+  for (const [x, y, z] of district.userData.acUnits || []) S.hum.push({ s: 'appliance_ac_unit', x, y, z, vol: 0.14, range: 10 });
+  svc.booths.forEach((b) => S.hum.push({ s: 'light_bulb_hum', x: b.x, y: 2, z: b.z, vol: 0.08, range: 4 }));
+  svc.lights.forEach((l, i) => { const ph = (i >> 1) * 11.3; S.hum.push({ s: 'crossing_signal_loop', x: l.x, y: 2.5, z: l.z, vol: 0.12, range: 15, gate: () => ((performance.now() / 1000 + ph) % 36 < 13 ? 1 : 0) }); });
   // a footbridge over the street (POLISH_NOTES 157): its deck and stairs are floors that only hold someone already up there
   for (const [fx, fz] of def.footbridges || []) { const fb = makeFootbridge(); fb.position.set(fx, 0.012, fz); S.put(fb); const { floors, colliders: cs } = fb.userData.walk;
     for (const [x0, x1, z0, z1, y] of floors) S.floors.push([fx + x0, fx + x1, fz + z0, fz + z1, (x, z, py) => y(x - fx, z - fz, py)]);
@@ -313,6 +323,7 @@ function buildArea(id, carried) {
     const key = id + ':' + e.b.index, gm = goneAt.get(key) || new Map(); for (const [s, tt] of gm) if (t - tt > 600) gm.delete(s); goneAt.set(key, gm);
     e.goods = stockShop(g, SHOP_KINDS[e.b.shop], e.U, e.V, e.b.index, gm).map((q) => { const [wx, wz] = e.W(q.x, q.z); return { ...q, wx, wy: g.position.y + q.y, wz, key }; }); restock(e, g, e.b.shop, colliders); };
   const interiors = makeInteriors({ scene: root, district, colliders, areas: walkAreas, onBuild });
+  for (const e of interiors.list) if (e.type === 'shop' && e.b.shop >= 0) S.hum.push({ s: 'light_fluorescent_buzz', x: e.door[0], y: 2.6, z: e.door[1], vol: 0.06, range: 8 });   // the strip lights, heard at the door
   const addCar = ([type, opt, x, z, h]) => { const c = makeCar({ type, ...opt }); c.position.set(x, 0, z); c.rotation.y = h; root.add(c); drive.addCar(c, { name: opt.name }); };
   for (const c of S.cars) { if (carried && Math.hypot(c[2] - carried.position.x, c[3] - carried.position.z) < 6) continue; addCar(c); }
   district.userData.courts.forEach((ct, i) => { const [type, opt] = PARK[(i + (id === 'east' ? 2 : 0)) % PARK.length], [x, z] = ct.bays[(i * 2 + 1) % ct.bays.length]; addCar([type, opt, x, z, i % 2 ? Math.PI : 0]); });   // one more in a bay of each back court
@@ -336,7 +347,7 @@ function buildArea(id, carried) {
   const people = makePeople({ scene: root, grid: GRID, sidewalkY: SW, count: PHONE ? 14 : 20, odd: 2, make: (i) => (pxPeopleReady() && i % 2 === 1 ? pxPerson(i * 3 + 1) : null), steer: (x, z, h) => sidestep(def, x, z, h), ok: (x, z) => driveAreas.some((a) => x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ) });
   const streamer = makeStreamer(root, { phone: true, max: 300 }); streamer.setScale(PHONE ? 0.8 : 1);
   console.log('area', id, ': buildings', district.userData.buildings.length, 'interiors', JSON.stringify(interiors.stats()));
-  return { id, def, root, district, interiors, people, streamer, floors: S.floors, tick: S.tick, npcs: S.npcs, shopPad, traffic, wrong, libCount };
+  return { id, def, root, district, interiors, people, streamer, floors: S.floors, tick: S.tick, npcs: S.npcs, shopPad, traffic, wrong, libCount, hum: S.hum, booths: svc.booths, doors: interiors.list.filter((e) => e.type !== 'shop').map((e) => e.door) };
 }
 // leaving an area: everything it built comes off the graphics card, and the shared lists are emptied
 function clearArea(carried) {
@@ -392,10 +403,13 @@ function tickLaw(dt) { if (!LAW_ON) return;
   if (hurtT > 0) hurtT -= dt; else if (health < 100) health = Math.min(100, health + dt * 1.2);
   hpEl.style.display = health < 99.5 ? '' : 'none'; hpEl.firstChild.style.width = health + '%'; }
 // ---- the mood: sound on foot, things that change when you are not looking, the door that is ajar, quiet spells
-const sound = makeSound(); const blinkEl = document.createElement('div');
+const sound = makeSound(), elec = makeElec(sound); const blinkEl = document.createElement('div');
 { blinkEl.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:35;transition:opacity .16s'; document.body.appendChild(blinkEl); }
 let blinkT = 0, blinkFn = null; const blink = (fn) => { if (blinkT > 0) return; blinkT = 0.42; blinkFn = fn; blinkEl.style.opacity = 1; };
 const ROOM_FLOOR = { shop: 'tile', clinic: 'tile', office: 'carpet', police: 'carpet', school: 'carpet', flat: 'wood', studio: 'wood' };
+const _ed = new THREE.Vector3(), sirenE = { s: 'siren_wail', x: 0, y: 1.6, z: 0, vol: 0.2, range: 60 }; let moneyWas = Infinity, modeWas = 'walk';
+const radioToggle = () => { const on = sound.radio(!sound.radioOn); if (on) setTimeout(() => elec.play('radio_tuning', { vol: 0.16, dur: 1.1 }), 60); return on; };   // (a moment of tuning as it comes on)
+addEventListener('pointerdown', (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (b && !b.closest('.dpad, .pads, .look')) elec.play('ui_tap', { vol: 0.12 }); }, { passive: true });   // menus: a soft tap
 const lastPos = new THREE.Vector3(); let strangeT = 30, quietT = 200 + Math.random() * 150, quietLeft = 0; const ajar = [];
 function tickMood(dt) {
   if (blinkT > 0) { const b = blinkT; blinkT -= dt; if (b > 0.22 && blinkT <= 0.22 && blinkFn) { blinkFn(); blinkFn = null; } if (blinkT <= 0.2) blinkEl.style.opacity = 0; }
@@ -406,7 +420,14 @@ function tickMood(dt) {
   // sound: what room you are in, how fast you are walking and on what
   let inside = null; if (w && w.inside) inside = w.kind === 'hall' ? 'wrong' : 'wrong'; else if (onFoot && A.interiors) for (const e of A.interiors.list) if (e.group && inRoom(e, p)) { inside = e.type; break; }
   const speed = onFoot && dt > 0 ? Math.hypot(p.x - lastPos.x, p.z - lastPos.z) / dt : 0; lastPos.copy(p);
-  sound.tick(dt, { interference: fuzz(), inside, shut: !!shutIn || !!(w && w.inside), speed: speed > 12 ? 0 : speed, onFoot: onFoot && !talk.active, surface: w && w.inside ? (w.kind === 'hall' ? 'wood' : 'carpet') : inside ? ROOM_FLOOR[inside] || 'tile' : A.district ? 'street' : 'stone' });
+  sound.tick(dt, { samples: elec.ready, interference: fuzz(), inside, shut: !!shutIn || !!(w && w.inside), speed: speed > 12 ? 0 : speed, onFoot: onFoot && !talk.active, surface: w && w.inside ? (w.kind === 'hall' ? 'wood' : 'carpet') : inside ? ROOM_FLOOR[inside] || 'tile' : A.district ? 'street' : 'stone' });
+  { camera.getWorldDirection(_ed); const room = !(w && w.inside) && onFoot && A.interiors ? A.interiors.list.find((e) => e.group && inRoom(e, p)) || null : null, extra = [];
+    if (A.interiors) for (const e of A.interiors.list) if (e.group && e.hums) extra.push(...e.hums);
+    if (mode === 'drive' && drive.car && drive.car.userData.body && drive.car.userData.body.userData.siren) { sirenE.x = drive.state.x; sirenE.z = drive.state.z; extra.push(sirenE); }
+    elec.tick(dt, { lx: camera.position.x, ly: camera.position.y, lz: camera.position.z, yaw: Math.atan2(_ed.x, -_ed.z), inside, room, shut: !!shutIn || !!(w && w.inside), doorOpen: (e) => e.target > 0.5,
+      list: w && w.inside ? null : A.hum, extra, doors: A.doors, booths: A.booths });
+    if (mode !== modeWas) { if (mode === 'drive') elec.play('car_key_reminder_chime', { vol: 0.1, dur: 1.6 }); modeWas = mode; }   // (getting in: the door-open chime)
+    const m = talk.wallet.money; if (m < moneyWas && downT <= 0) elec.play('shop_till', { vol: 0.3 }); moneyWas = m; }   // (paying for something: the till)
   if (!A.district || (w && w.inside)) return;
   // quiet spells: every few minutes the street empties (nobody new comes, the cars are gone), and later fills again
   if (quietLeft > 0) { if ((quietLeft -= dt) <= 0) { A.people.quiet = false; A.traffic.quiet = false; quietT = 240 + Math.random() * 200; } } else if ((quietT -= dt) <= 0) { quietLeft = 70 + Math.random() * 45; A.people.quiet = true; A.traffic.quiet = true; }
@@ -444,7 +465,7 @@ function tickBody(dt) { const w = talk.wallet, h0 = w.hunger; w.hunger = Math.mi
   const p = walk.position, d = mode === 'walk' ? Math.hypot(p.x - bodyLast.x, p.z - bodyLast.z) : 0; bodyLast.copy(p); if (d < 2) w.stats.walked += d;
   if ((saveT -= dt) <= 0) { saveT = 30; talk.sync(); }
   // a door you push open as you come to it
-  if (mode === 'walk' && A.interiors) for (const e of A.interiors.list) { const open = e.target > 0.9; if (open && !e._open && e.d < 2.6 && !hands.busy) hands.play('push'); e._open = open; }
+  if (mode === 'walk' && A.interiors) for (const e of A.interiors.list) { const open = e.target > 0.9; if (open && !e._open && e.d < 2.6 && !hands.busy) hands.play('push'); if (open && !e._open && e.type === 'shop' && e.b.shop >= 0 && e.d < 5) elec.play(e.b.shop === 4 ? 'shop_door_melody' : 'shop_door_chime', { x: e.door[0], y: 2.4, z: e.door[1], vol: 0.35, range: 20 }); e._open = open; }
   // the thing on a shelf you are looking at
   pick = null; if (mode === 'walk' && !talk.active && !townMap.active && A.interiors) for (const e of A.interiors.list) if (e.group && e.goods && e.goods.length && inRoom(e, p)) { camera.getWorldDirection(fwd); let bc = 0.95; const c0 = camera.position; for (const q of e.goods) { const dx = q.wx - c0.x, dy = q.wy - c0.y, dz = q.wz - c0.z, dd = Math.hypot(dx, dy, dz); if (dd > 2.1) continue; const c = (dx * fwd.x + dy * fwd.y + dz * fwd.z) / dd; if (c > bc) { bc = c; pick = q; q.room = e; } } break; }
   if (A.picks && mode === 'walk' && !talk.active && !townMap.active) { camera.getWorldDirection(fwd); let bc = 0.95; const c0 = camera.position; for (const q of A.picks) { if (q.gone) { if (t - q.goneT > 600) { q.gone = false; q.obj.visible = true; } continue; } const dx = q.wx - c0.x, dy = q.wy - c0.y, dz = q.wz - c0.z, dd = Math.hypot(dx, dy, dz); if (dd > 2.1) continue; const c = (dx * fwd.x + dy * fwd.y + dz * fwd.z) / dd; if (c > bc) { bc = c; pick = q; q.room = null; } } }
@@ -466,7 +487,7 @@ const footPad = document.createElement('div'); { footPad.id = 'footpad'; footPad
   #footpad button{pointer-events:auto;position:absolute;width:70px;height:70px;border-radius:50%;background:#000a;color:#fff;font:800 24px/1 system-ui;border:3px solid #fff6;touch-action:none;padding:0} #footpad button[hidden]{display:none} #footpad button i{display:block;font:600 8.5px/1.1 system-ui;font-style:normal;opacity:.85;margin-top:2px;white-space:nowrap}
   #footpad .b{left:126px;top:63px;border-color:#e0524a;color:#ff8a82} #footpad .x{left:0;top:63px;border-color:#4a8ae0;color:#8ab8ff} #footpad .y{left:63px;top:0;border-color:#e0c040;color:#ffe27a} #footpad button.on{background:#fff5}`; document.head.appendChild(st); document.body.appendChild(footPad);
   for (const b of footPad.querySelectorAll('button')) { for (const ev of ['touchstart', 'touchmove', 'touchend', 'mousedown', 'pointerdown', 'pointerup']) b.addEventListener(ev, (e) => e.stopPropagation()); b.addEventListener('click', () => quick(b.dataset.k)); } }
-function quick(k) { if (mode !== 'walk' || talk.active || townMap.active) return; const w = talk.wallet; if (k === 'torch' && w.items['Flashlight']) hands.torch(!hands.torchOn); if (k === 'radio' && w.items['Pocket radio']) { const on = sound.radio(!sound.radioOn); note(on ? 'Radio on' : 'Radio off', 1.2); } if (k === 'map' && w.items['Town map']) openMap(); padNow(); }
+function quick(k) { if (mode !== 'walk' || talk.active || townMap.active) return; const w = talk.wallet; if (k === 'torch' && w.items['Flashlight']) hands.torch(!hands.torchOn); if (k === 'radio' && w.items['Pocket radio']) { const on = radioToggle(); note(on ? 'Radio on' : 'Radio off', 1.2); } if (k === 'map' && w.items['Town map']) openMap(); padNow(); }
 function padNow() { const w = talk.wallet, B = footPad.children; B[0].hidden = !w.items['Flashlight']; B[1].hidden = !w.items['Pocket radio']; B[2].hidden = !w.items['Town map']; B[0].classList.toggle('on', hands.torchOn); B[1].classList.toggle('on', sound.radioOn); }
 // the radio breaks up near the door that is ajar, in the place behind it, and near the people who do not walk
 function fuzz() { if (!sound.radioOn) return 0; const p = mode === 'walk' ? walk.position : drive.state, w = A.wrong; let f = 0; if (w) f = w.inside ? 0.9 : Math.max(0, 1 - Math.hypot(p.x - w.e.door[0], p.z - w.e.door[1]) / 22) * 0.85; if (A.people) for (const q of A.people.list) if (q.odd && q.active) f = Math.max(f, Math.max(0, 1 - Math.hypot(p.x - q.mesh.position.x, p.z - q.mesh.position.z) / 9) * 0.6); return f; }
@@ -481,7 +502,7 @@ const talk = makeTalk({ world: () => worldPeople(), onSay: (who, text) => sound.
     // food: the dearer the meal the longer it keeps you
     eat: (name) => { const w = talk.wallet; if (w.hunger < 8) return { msg: 'You are not hungry.', keep: true }; const p = ITEM.get(name).price, was = w.hunger; w.hunger = Math.max(0, w.hunger - Math.max(14, Math.min(75, p * 6))); w.stats.eaten += p; hands.play('eat', name); return w.hunger < 8 ? 'You eat. You are full.' : was >= 60 && w.hunger < 60 ? 'You eat. That is better.' : 'You eat. It takes the edge off.'; },
     torch: () => { hands.torch(!hands.torchOn); return { msg: hands.torchOn ? 'You switch the flashlight on.' : 'You switch the flashlight off.', keep: true }; },
-    radio: () => { const on = sound.radio(!sound.radioOn); return { msg: on ? 'You switch the radio on.' : 'You switch the radio off.', keep: true }; },
+    radio: () => { const on = radioToggle(); return { msg: on ? 'You switch the radio on.' : 'You switch the radio off.', keep: true }; },
     map: () => ({ keep: true, msg: '', close: openMap }), state: (k) => (k === 'torch' ? hands.torchOn : sound.radioOn), changed: () => wearNow(),
     heal: (name) => { if (!LAW_ON || health >= 100) return null; health = Math.min(100, health + (name === 'Painkillers' ? 55 : name === 'Bandages' ? 40 : 18)); return 'Patched up.'; } } });
 const shop = makeShopMenu({ drive, makeCar, wallet: talk.wallet, paid: () => talk.sync(), resprayed: () => { if (law.heat > 0 && policeNear() > 30) { law.heat = 0; drive.say('THEY HAVE LOST YOU', 3); } } });
@@ -559,7 +580,7 @@ function frame() {
   walk.position.set(+(qs.get('x') ?? (id === 'west' ? 163.5 : id === 'old' ? -20 : id === 'south' ? 20 : 327)), 0, +(qs.get('z') ?? (id === 'old' ? 4 : id === 'south' ? 3 : 20))); walk.yaw = +(qs.get('yaw') ?? 0.15); walk.pitch = 0.02; setMode('walk'); walk.apply(); }
 window.tickLaw = tickLaw; window.tickMood = tickMood; window.tickBody = tickBody; wearNow();
 window.__THREE = THREE;   // (for test scripts)
-window.__scene = { renderer, scene, camera, walk, drive, setMode, use, talk, shop, sound, hands, worldPeople, quick, footPad, townMap, openMap, get pick() { return pick; }, get wrong() { return A.wrong; }, get libCount() { return A.libCount; }, get picks() { return A.picks; }, get marketDone() { return A.marketDone; }, sidestep: (x, z, h) => sidestep(A.def, x, z, h), get obstacles() { return obst; }, get quiet() { return quietLeft > 0; }, startQuiet() { quietT = 0; }, strangeNow() { strangeT = 0; }, get ajar() { return ajar.length; }, law, crime, hurtPlayer, get health() { return health; }, get stars() { return stars(); }, get traffic() { return A.traffic; }, get shopPad() { return A.shopPad; }, get talkTo() { return talkTo; }, get npcs() { return A.npcs || []; }, travel: (to) => travel({ to, label: 'Going' }), peopleTick: (dt) => peopleTick(mode === 'walk' ? walk.position : drive.state, dt), areaIds: Object.keys(AREAS), get area() { return A.id; }, get busy() { return busy; }, get interiors() { return A.interiors; }, get people() { return A.people; }, get district() { return A.district; }, get areaRoot() { return A.root; }, get streamer() { return A.streamer; },
+window.__scene = { renderer, scene, camera, walk, drive, setMode, use, talk, shop, sound, elec, get hum() { return A.hum; }, hands, worldPeople, quick, footPad, townMap, openMap, get pick() { return pick; }, get wrong() { return A.wrong; }, get libCount() { return A.libCount; }, get picks() { return A.picks; }, get marketDone() { return A.marketDone; }, sidestep: (x, z, h) => sidestep(A.def, x, z, h), get obstacles() { return obst; }, get quiet() { return quietLeft > 0; }, startQuiet() { quietT = 0; }, strangeNow() { strangeT = 0; }, get ajar() { return ajar.length; }, law, crime, hurtPlayer, get health() { return health; }, get stars() { return stars(); }, get traffic() { return A.traffic; }, get shopPad() { return A.shopPad; }, get talkTo() { return talkTo; }, get npcs() { return A.npcs || []; }, travel: (to) => travel({ to, label: 'Going' }), peopleTick: (dt) => peopleTick(mode === 'walk' ? walk.position : drive.state, dt), areaIds: Object.keys(AREAS), get area() { return A.id; }, get busy() { return busy; }, get interiors() { return A.interiors; }, get people() { return A.people; }, get district() { return A.district; }, get areaRoot() { return A.root; }, get streamer() { return A.streamer; },
   stats: () => ({ area: A.id, fps, pr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }) };
 requestAnimationFrame(frame);
 finishLoading(renderer, scene, camera).then(() => showMenu());

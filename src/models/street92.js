@@ -99,5 +99,5 @@ export function placeStreetServices({ grid, sidewalkY = 0.14, atms = [] }) {
   group.add(instanceGroup(makeTrafficLight({ go: true }), T.tgo), instanceGroup(makeTrafficLight({ go: false }), T.tstop), instanceGroup(makeBusStop(), T.bus), instanceGroup(makePhoneBooth(), T.booth), instanceGroup(makeMailbox(), T.mail), instanceGroup(makeStreetBench(), T.bench), instanceGroup(makeStreetBin(), T.bin), instanceGroup(makeNewsStand(), T.news));
   if (atms.length) group.add(instanceGroup(makeATM(), atms));
   group.userData.counts = Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v.length]));
-  return { group, colliders };
+  return { group, colliders, booths: T.booth, lights: T.tgo };
 }

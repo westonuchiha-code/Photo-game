@@ -29,10 +29,10 @@ export function placePhotoSets(S, id) { const { put, rect, areas, floors } = S, 
       for (const a of [[-20, 12, -7.9, 11], [12, 20, 3.4, 11]]) { const [x0, x1, z0, z1] = r(...a); area(x0, x1, z0, z1); } floors.push([372, 408, 91, 112, 0.14]); } } }
 
 // ---- pavement props: a sticker pole or a grey box here and there along the east-west streets' pavements
-export async function pavementProps(put, grid, rand) { const { xs, zs, road: RH, walk: WH } = grid; let n = 0;
+export async function pavementProps(put, grid, rand, hums = null) { const { xs, zs, road: RH, walk: WH } = grid; let n = 0;
   const bare = (mk) => () => { const g = mk(); g.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.type === 'PlaneGeometry' && Math.abs(o.rotation.x + Math.PI / 2) < 0.01 && o.position.y < 0.01) o.visible = false; }); return g; };
   const poles = [bare(makeStickerPoleHello), bare(makeStickerPoleChips)], box = bare(makeHashtagBox);
   for (const z of zs) for (let i = 0; i < xs.length - 1; i++) { const x0 = xs[i] + RH + 8, x1 = xs[i + 1] - RH - 8; for (let x = x0 + rand() * 10; x < x1; x += 14 + rand() * 12) { const sd = rand() < 0.5 ? -1 : 1, kind = rand();
       if (kind < 0.45) { if (await put(poles[Math.floor(rand() * 2)], x, z + sd * (RH + 0.55), rand() * 6.28, 0.14, true, 0.16)) n++; }
-      else if (kind < 0.75) { if (await put(box, x, z + sd * (WH - 0.32), sd > 0 ? Math.PI : 0, 0.14, true)) n++; } } }
+      else if (kind < 0.75) { const bz = z + sd * (WH - 0.32); if (await put(box, x, bz, sd > 0 ? Math.PI : 0, 0.14, true)) { n++; if (hums) hums.push({ s: 'electric_transformer_hum', x, y: 0.8, z: bz, vol: 0.1, range: 5 }); } } } }
   return n; }

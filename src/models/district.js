@@ -324,7 +324,7 @@ function fillFrontage(bin, r, side, bx0, bx1, bz0, bz1, a, b, depth, blockStreet
 // from the sidewalk behind a forecourt, depths differ, and the middle of the block is an open back court the alleys
 // lead to. A side that faces an alley, and every back, is a real wall with windows. What this adds for the rest of
 // makeDistrict (walkable rectangles, raised paving, lamps, trees, colliders) is collected in SOLO.
-const SOLO = { areas: [], walks: [], lamps: [], trees: [], cols: [], courts: [] };
+const SOLO = { areas: [], walks: [], lamps: [], trees: [], cols: [], courts: [], hums: [] };   // hums: AC units [x, y, z] (their sound, src/mood/elec.js)
 function fillFrontageSolo(bin, r, side, bx0, bx1, bz0, bz1, a, b, blockStreets, tallness) {
   const D = 16, ns = side === 'n' || side === 's', lowS = ns ? 'w' : 'n', highS = ns ? 'e' : 's', opp = { n: 's', s: 'n', w: 'e', e: 'w' }[side];
   let t = a, prevGap = false;
@@ -354,7 +354,7 @@ function fillFrontageSolo(bin, r, side, bx0, bx1, bz0, bz1, a, b, blockStreets, 
         for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const v = 2 + r() * (D - 4), u = um + (r() - 0.5) * (gap - 1.4), sz = 0.6 + r() * 0.9, [x0, x1, z0, z1] = R(u - sz, u + sz, v - sz * 0.7, v + sz * 0.7); bin.push('puddle', uquad(x0, x1, z0, z1, 0.0175, r() * 3)); }
         for (const [uw, sd] of [[hi + 0.06, 1], [hi + gap - 0.06, -1]]) { const v = 1 + r() * 4; { const [x0, x1, z0, z1] = R(uw - 0.06 * sd * 0 - 0.05, uw + 0.05, v, v + 0.1); bin.push('iron', boxGeo(x0, x1, 0, 6.2, z0, z1)); }
           { const [x0, x1, z0, z1] = R(uw - 0.04, uw + 0.04, v, D - 1); bin.push('equip', boxGeo(x0, x1, 3.4, 3.48, z0, z1)); } }
-        for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const v = 4 + i * 3.4 + r(), y = 2.5 + r() * 2.2, [x0, x1, z0, z1] = R(hi + gap - 0.42, hi + gap - 0.02, v, v + 0.8); bin.push('equip', boxGeo(x0, x1, y, y + 0.6, z0, z1)); const [g0, g1, g2, g3] = R(hi + gap - 0.44, hi + gap - 0.42, v + 0.15, v + 0.65); bin.push('iron', boxGeo(g0, g1, y + 0.08, y + 0.52, g2, g3)); }
+        for (let i = 0, n = 1 + Math.floor(r() * 3); i < n; i++) { const v = 4 + i * 3.4 + r(), y = 2.5 + r() * 2.2, [x0, x1, z0, z1] = R(hi + gap - 0.42, hi + gap - 0.02, v, v + 0.8); bin.push('equip', boxGeo(x0, x1, y, y + 0.6, z0, z1)); SOLO.hums.push([(x0 + x1) / 2, y + 0.3, (z0 + z1) / 2]); const [g0, g1, g2, g3] = R(hi + gap - 0.44, hi + gap - 0.42, v + 0.15, v + 0.65); bin.push('iron', boxGeo(g0, g1, y + 0.08, y + 0.52, g2, g3)); }
         for (let k = 0; k < 3; k++) { const v = 2.5 + k * 4.5 + r() * 2, y = 4.6 + r() * 1.2, N = 6; let prev = null; for (let i = 0; i <= N; i++) { const t = i / N, [px, , pz] = R(hi + t * gap, hi + t * gap, v + t * 0.8, v + t * 0.8), p = [px, y - Math.sin(Math.PI * t) * 0.45, pz]; if (prev) bin.push('iron', barGeo(prev, p, 0.02, 0.02)); prev = p; } } }
       if (r() < 0.6) { const v = 11 + r() * 3; for (let i = 0; i < 3; i++) { const sz = 0.45 + r() * 0.2, [x0, x1, z0, z1] = R(hi + gap - 0.1 - sz, hi + gap - 0.1, v + (i === 2 ? 0.1 : i * 0.7), v + (i === 2 ? 0.1 : i * 0.7) + sz); bin.push(i === 1 ? 'wood' : 'carton', boxGeo(x0, x1, i === 2 ? 0.48 : 0, (i === 2 ? 0.48 : 0) + sz, z0, z1)); if (i < 2) SOLO.cols.push({ type: 'box', minX: x0, maxX: x1, minZ: z0, maxZ: z1 }); } } }
     if (sb) { SOLO.walks.push(R(lo, hi, 0, sb)); area(lo + 0.3, hi - 0.3, -0.6, sb - 0.3); }   // the forecourt: paving level with the sidewalk
@@ -376,7 +376,7 @@ function backCourt(bin, r, bx0, bx1, bz0, bz1) {
   { const px = cx1 - 2.2, pz = cz1 - 4 - r() * 8, n = 3 + Math.floor(r() * 5); for (let i = 0; i < n; i++) { const o = (r() - 0.5) * 0.08; bin.push('wood', boxGeo(px - 0.6 + o, px + 0.6 + o, i * 0.15, i * 0.15 + 0.12, pz - 0.5, pz + 0.5)); }
     SOLO.cols.push({ type: 'box', minX: px - 0.65, maxX: px + 0.65, minZ: pz - 0.55, maxZ: pz + 0.55 });
     for (let i = 0, cxx = px - 1.4; i < 3; i++) { const sz = 0.4 + r() * 0.25; bin.push('carton', boxGeo(cxx - sz / 2, cxx + sz / 2, i === 2 ? 0.45 : 0, (i === 2 ? 0.45 : 0) + sz, pz + 1.2 - sz / 2, pz + 1.2 + sz / 2)); if (i === 0) cxx += 0.05; } SOLO.cols.push({ type: 'box', minX: px - 1.75, maxX: px - 1.0, minZ: pz + 0.8, maxZ: pz + 1.6 });
-    const ax = cx0 + 3 + r() * 10, az = cz0 + 0.75; bin.push('equip', boxGeo(ax - 0.55, ax + 0.55, 0.1, 0.95, az - 0.4, az + 0.4)); bin.push('iron', boxGeo(ax - 0.6, ax + 0.6, 0, 0.1, az - 0.45, az + 0.45)); bin.push('iron', cylGeo(0.3, 0.3, 0.04, ax, 0.95, az, 12)); SOLO.cols.push({ type: 'box', minX: ax - 0.6, maxX: ax + 0.6, minZ: az - 0.45, maxZ: az + 0.45 }); }
+    const ax = cx0 + 3 + r() * 10, az = cz0 + 0.75; bin.push('equip', boxGeo(ax - 0.55, ax + 0.55, 0.1, 0.95, az - 0.4, az + 0.4)); bin.push('iron', boxGeo(ax - 0.6, ax + 0.6, 0, 0.1, az - 0.45, az + 0.45)); bin.push('iron', cylGeo(0.3, 0.3, 0.04, ax, 0.95, az, 12)); SOLO.hums.push([ax, 0.5, az]); SOLO.cols.push({ type: 'box', minX: ax - 0.6, maxX: ax + 0.6, minZ: az - 0.45, maxZ: az + 0.45 }); }
   // two utility poles with crossarms and sagging wires strung across the court
   { const P = [[cx0 + 2.2, cz0 + 2.2], [cx1 - 2.6, cz1 - 2.4]], H = 7.6; for (const [x, z] of P) { bin.push('wood', cylGeo(0.1, 0.13, H, x, 0, z, 8)); bin.push('wood', boxGeo(x - 0.9, x + 0.9, H - 0.75, H - 0.63, z - 0.05, z + 0.05)); for (const o of [-0.8, 0, 0.8]) bin.push('iron', cylGeo(0.03, 0.03, 0.14, x + o, H - 0.63, z, 6)); bin.push('equip', cylGeo(0.2, 0.2, 0.55, x + 0.28, H - 1.9, z, 10)); SOLO.cols.push({ type: 'circle', x, z, r: 0.2 }); }
     for (const o of [-0.8, 0, 0.8]) { const N = 8; let prev = null; for (let i = 0; i <= N; i++) { const t = i / N, p = [P[0][0] + o + (P[1][0] - P[0][0]) * t, H - 0.5 - Math.sin(Math.PI * t) * 1.1, P[0][1] + (P[1][1] - P[0][1]) * t]; if (prev) bin.push('iron', barGeo(prev, p, 0.022, 0.022)); prev = p; } } }
@@ -635,7 +635,7 @@ export function makeDistrict() {
     lodTick: (pos, reach = 150) => { for (const m of lod) { const bs = m.geometry.boundingSphere; m.visible = Math.hypot(bs.center.x - pos.x, bs.center.z - pos.z) - bs.radius < reach; } },
     buildings: BUILDINGS, sidewalkY: SW_H,
     areas, lots: LOTS,
-    lampPosts: lampPts.map(([x, z]) => [x, z]), treePosts: treePts,
+    lampPosts: lampPts.map(([x, z]) => [x, z]), treePosts: treePts, acUnits: SOLO.hums.slice(),
     floorY: (x, z) => (walks.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d) ? SW_H : null),
   };
   return g;

@@ -1504,3 +1504,39 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - Each set has its colliders, walkable areas and floor height.
 - Pavements: sticker-papered poles (both kinds) near the kerb and grey hashtag boxes against the building line, here and there along the east-west streets. They go through the PSX dressing's put, so nothing is placed in the way of doors, furniture or cars.
 - Lucky 8 Mart: the open drinks fridge by the window and a little pile of wrapped bean buns on the counter.
+
+## 163. Electrical sounds in the phone game (`src/mood/elec.js`)
+- All the electrical sounds are synthesised by `tools/sfx_synth.py` (tones and filtered noise). `tools/sfx_pack.py` packs the 42 the game uses into `src/mood/sfx_data.js` as 64 kbps mono mp3s, about 3 MB.
+  - A loop is stored twice over and played from L/2 to 3L/2, so the mp3 padding never lands in it.
+  - Rebuild: `python3 tools/sfx_synth.py <dir> && python3 tools/sfx_pack.py <dir>`.
+- `makeElec(sound)` uses sound.js's AudioContext. Only the 10 loudest placed loops play at once. Each one fades with distance, pans by bearing, and is dulled through walls:
+  - a sound inside a shop is muffled outside it, more so with the door shut;
+  - outdoor sounds are muffled when you're inside.
+- Placed loops:
+  - neon signs buzz, and the failing ones cut out with the light and spark as they come back;
+  - every street lamp hums quietly, and the dying ones buzz louder and click on and off with their flicker;
+  - every shop door has strip-light buzz;
+  - alley and court AC units whirr;
+  - the grey hashtag boxes give a transformer hum;
+  - phone boxes have a bulb hum;
+  - every traffic light runs pedestrian-crossing beeps for 13 s in every 36;
+  - the station's ticket machines hum;
+  - inside the shops: arcade cabinets and the crane game (Pixel Games), static on the video shop's TV, and the cigarette machine and drinks fridge in Lucky 8 Mart.
+- Room tones (sound.js's synth room tone is silenced once the samples are loaded):
+  - shop: strip lights and a fridge that cuts in and out;
+  - office: strip lights and a computer;
+  - clinic and school: strip lights;
+  - police: strip lights and a computer;
+  - flat: bulb hum and a fridge, and in 4 flats in 10 a TV through the wall;
+  - studio: bulb hum;
+  - hall: transformer hum;
+  - the wrong building: its drone.
+- Events:
+  - a shop door chime when a shop door opens (Lucky 8 Mart plays a tune);
+  - the till when money goes down, except fines;
+  - a soft tap on menu buttons (not the driving pads);
+  - a burst of tuning when the radio comes on;
+  - the door-open chime when you get in a car;
+  - a siren while you drive a car with a light bar;
+  - the platform chime when the train stops, and a door chime as its doors open and shut.
+- Now and then, outdoors: a muffled phone, alarm clock, smoke-alarm chirp, microwave, rice cooker, pager, entry buzzer, TV coming on or computer booting behind a door 8–30 m away (every 18–48 s). Sometimes a phone box rings for nobody (every 1–2.5 min, 6–28 m off).

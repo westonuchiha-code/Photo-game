@@ -39,7 +39,7 @@ export function makeSound() {
     if (kind && kind !== cur) { cur = kind; const R = ROOMS[kind]; G.o1.frequency.setTargetAtTime(R.hum[0], t, 0.3); G.o2.frequency.setTargetAtTime(R.hum[0] * 2, t, 0.3); G.o3.frequency.setTargetAtTime(R.hum[0] + (R.beat || 0), t, 0.3); G.gH.gain.setTargetAtTime(R.hum[1], t, 0.4); G.gH2.gain.setTargetAtTime(R.beat ? R.hum[1] : 0, t, 0.4); G.gB.gain.setTargetAtTime(R.buzz, t, 0.4); G.lp.frequency.setTargetAtTime(R.air[1], t, 0.4); G.gA.gain.setTargetAtTime(R.air[0], t, 0.4); }
     const want = kind ? (st.shut ? 1 : 0.5) : 0; level += (want - level) * Math.min(1, dt * (want > level ? 1.6 : 3)); let lv = level;
     if (kind && ROOMS[kind].cycle) lv *= 0.55 + 0.45 * (Math.sin(t * 0.21) > -0.3 ? 1 : ROOMS[kind].cycle);   // (the fridge's compressor rests now and then)
-    G.room.gain.setTargetAtTime(lv, t, 0.08);
+    G.room.gain.setTargetAtTime(st.samples ? 0 : lv, t, 0.08);   // (samples: the room tones come from mood/elec.js instead)
     if (kind && ROOMS[kind].tick && level > 0.3) { tickT -= dt; if (tickT <= 0) { tickT = 1; burst(3200, 8, 0.012 * level, 0.02); } }
     // footsteps: one a stride, left and right a little different
     if (st.onFoot && st.speed > 0.4) { stride += st.speed * dt; const len = 0.72 + Math.min(0.25, st.speed * 0.04); if (stride >= len) { stride = 0; foot ^= 1; const [f, q, v, l, th] = STEP[st.surface] || STEP.street; burst(f * (foot ? 1.06 : 0.94) * (0.94 + Math.random() * 0.12), q, v * (0.8 + Math.random() * 0.3), l); if (th) thump(th * (foot ? 1.05 : 0.95), 0.08, 0.09); } } else stride = 0.5; }
@@ -69,5 +69,5 @@ export function makeSound() {
       if (r.kind === 'voice') { if (i % 8 < 5) note(r.next, 138, 0.2, 'sawtooth', 0.5, r.hp); }
       else { const d = TUNE[i % TUNE.length]; if (d >= 0) note(r.next, SCALE[d] * 2 * r.rate, beat * 1.6, 'triangle', 0.5, r.mus); if (i % 4 === 0) note(r.next, SCALE[BASS[(i >> 2) % BASS.length]] * r.rate, beat * 3.5, 'sine', 0.6, r.mus); }
       r.next += beat; } }
-  return { tick, voice, hush, radio, get radioOn() { return !!rad; }, get radioState() { return rad ? { kind: rad.kind, breaks: rad.breaks, step: rad.step } : null; }, breakNow() { if (rad) rad.brk = 0; }, get running() { return !!ctx && ctx.state === 'running'; } };
+  return { tick, voice, hush, radio, get radioOn() { return !!rad; }, get radioState() { return rad ? { kind: rad.kind, breaks: rad.breaks, step: rad.step } : null; }, breakNow() { if (rad) rad.brk = 0; }, get running() { return !!ctx && ctx.state === 'running'; }, get ctx() { return ctx; } };
 }
