@@ -8,16 +8,16 @@
 //     play(name, { x, y, z, vol, range, muffle, dur, rate }) a one-shot, placed if x is given, else straight in the ears.
 import { SFX } from './sfx_data.js';
 
-const ROOM = {   // the room tone of each kind of room: [sound, level]
-  shop:   [['light_fluorescent_buzz', 0.10], ['fridge_hum', 0.13]],
-  office: [['light_fluorescent_buzz', 0.10], ['computer_running', 0.12]],
-  clinic: [['light_fluorescent_buzz', 0.12]],
-  police: [['light_fluorescent_buzz', 0.10], ['computer_running', 0.08]],
-  school: [['light_fluorescent_buzz', 0.09]],
-  flat:   [['light_bulb_hum', 0.05], ['fridge_hum', 0.05]],
-  studio: [['light_bulb_hum', 0.06]],
-  hall:   [['electric_transformer_hum', 0.07]],
-  wrong:  [['wrong_building_drone', 0.22]],
+const ROOM = {   // the room tone of each kind of room: [sound, level]. Kept low: something you notice only if you listen
+  shop:   [['light_fluorescent_buzz', 0.035], ['fridge_hum', 0.016]],
+  office: [['light_fluorescent_buzz', 0.03], ['computer_running', 0.035]],
+  clinic: [['light_fluorescent_buzz', 0.04]],
+  police: [['light_fluorescent_buzz', 0.03], ['computer_running', 0.025]],
+  school: [['light_fluorescent_buzz', 0.028]],
+  flat:   [['light_bulb_hum', 0.012], ['fridge_hum', 0.012]],
+  studio: [['light_bulb_hum', 0.016]],
+  hall:   [['electric_transformer_hum', 0.025]],
+  wrong:  [['wrong_building_drone', 0.11]],
 };
 const FAR = ['phone_ring_electronic', 'alarm_clock_digital', 'smoke_alarm_chirp', 'appliance_microwave_done', 'appliance_rice_cooker_tune', 'pager_beep', 'intercom_buzzer', 'tv_crt_on', 'computer_boot'];
 const MAXV = 10;   // placed loops playing at once (the nearest / loudest)
@@ -25,7 +25,7 @@ const hash = (n) => { let h = (n * 374761393) >>> 0; h = ((h ^ (h >>> 13)) * 127
 
 export function makeElec(sound) {
   let ctx = null, out = null, loading = false; const buf = {}, voices = new Map(), rooms = new Map();
-  let farT = 25, boothT = 70;
+  let farT = 40, boothT = 150;
   function init() { if (ctx || loading || !sound.ctx) return; loading = true; ctx = sound.ctx; out = ctx.createGain(); out.gain.value = 1; out.connect(ctx.destination);
     for (const [k, v] of Object.entries(SFX)) { const bin = atob(v.d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
       ctx.decodeAudioData(a.buffer).then((b) => { buf[k] = { b, L: v.L, loop: v.loop }; }, () => {}); } }
@@ -60,17 +60,17 @@ export function makeElec(sound) {
     for (const [e, v] of voices) if (!keep.has(e)) { stop(v, t); voices.delete(e); }
     // the room you are in: its own tone, in both ears; a flat now and then has a television on through the wall
     const kind = st.inside && ROOM[st.inside] ? st.inside : null, layers = kind ? ROOM[kind].slice() : [];
-    if (kind === 'flat' && st.room && hash(st.room.b ? st.room.b.index + 7 : 3) < 0.4) layers.push(['tv_through_wall', 0.07]);
+    if (kind === 'flat' && st.room && hash(st.room.b ? st.room.b.index + 7 : 3) < 0.4) layers.push(['tv_through_wall', 0.025]);
     const lvRoom = st.shut ? 1 : 0.6, fridge = 0.55 + 0.45 * (Math.sin(t * 0.21) > -0.3 ? 1 : 0);
     const now = new Set(layers.map((l) => l[0]));
     for (const [s, lv] of layers) { let v = rooms.get(s); if (!v) { v = chain(s, Math.random()); if (!v) continue; rooms.set(s, v); } v.g.gain.setTargetAtTime(lv * lvRoom * (s === 'fridge_hum' ? fridge : 1), t, 0.4); }
     for (const [s, v] of rooms) if (!now.has(s)) { v.g.gain.setTargetAtTime(0, t, 0.25); try { v.src.stop(t + 1.5); } catch (e) { /* stopped */ } rooms.delete(s); }
     // now and then, from behind a door down the street: a phone, an alarm clock, a smoke alarm wanting a battery...
-    if (!st.inside && st.doors) { farT -= dt; if (farT <= 0) { farT = 18 + Math.random() * 30; const c = st.doors.filter((p) => { const d = Math.hypot(p[0] - st.lx, p[1] - st.lz); return d > 8 && d < 30; });
-      if (c.length) { const p = c[Math.floor(Math.random() * c.length)], s = FAR[Math.floor(Math.random() * FAR.length)]; play(s, { x: p[0], y: 2 + Math.random() * 5, z: p[1], vol: 0.5, range: 40, muffle: true }); } } }
+    if (!st.inside && st.doors) { farT -= dt; if (farT <= 0) { farT = 45 + Math.random() * 60; const c = st.doors.filter((p) => { const d = Math.hypot(p[0] - st.lx, p[1] - st.lz); return d > 8 && d < 30; });
+      if (c.length) { const p = c[Math.floor(Math.random() * c.length)], s = FAR[Math.floor(Math.random() * FAR.length)]; play(s, { x: p[0], y: 2 + Math.random() * 5, z: p[1], vol: 0.25, range: 35, muffle: true }); } } }
     // a phone box ringing for nobody
-    if (!st.inside && st.booths) { boothT -= dt; if (boothT <= 0) { boothT = 60 + Math.random() * 90; const b = st.booths.find((p) => { const d = Math.hypot(p.x - st.lx, p.z - st.lz); return d > 6 && d < 28; });
-      if (b) play('phone_ring_electronic', { x: b.x, y: 1.4, z: b.z, vol: 0.8, range: 45 }); } } }
+    if (!st.inside && st.booths) { boothT -= dt; if (boothT <= 0) { boothT = 180 + Math.random() * 180; const b = st.booths.find((p) => { const d = Math.hypot(p.x - st.lx, p.z - st.lz); return d > 6 && d < 28; });
+      if (b) play('phone_ring_electronic', { x: b.x, y: 1.4, z: b.z, vol: 0.4, range: 35 }); } } }
 
   return { tick, play, get ready() { return !!ctx && Object.keys(buf).length > 0; }, get count() { return voices.size; }, debug() { return { voices: [...voices.keys()].map((e) => e.s), rooms: [...rooms.keys()] }; }, get loaded() { return Object.keys(buf).length; } };
 }

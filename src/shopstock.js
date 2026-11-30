@@ -45,8 +45,8 @@ export function preloadStock() { const names = new Set([...SHELF.flat(), ...Obje
 
 const hash = (i, s) => { let h = (i * 374761393 + s * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return h / 4294967296; };
 // what the floor pieces sound like (mood/elec.js plays e.hums while the shop is built)
-const HUM = { Arcade01: ['arcade_attract_loop', 0.22], Arcade02: ['arcade_attract_loop', 0.22], CraneGame01: ['arcade_attract_loop', 0.16], Television01a: ['tv_static', 0.08], VendingMachineCigarettes01: ['appliance_vending_machine', 0.12], DrinkFridge: ['fridge_hum', 0.14] };
-function hum(e, nm, lx, lz) { const h = HUM[nm]; if (!h) return; const [x, z] = e.W(lx, lz); (e.hums || (e.hums = [])).push({ s: h[0], x, y: 1.2, z, vol: h[1], range: 14, room: e }); }
+const HUM = { Arcade01: ['arcade_attract_loop', 0.09], Arcade02: ['arcade_attract_loop', 0.09], CraneGame01: ['arcade_attract_loop', 0.06], Television01a: ['tv_static', 0.025], VendingMachineCigarettes01: ['appliance_vending_machine', 0.03], DrinkFridge: ['fridge_hum', 0.02] };
+function hum(e, nm, lx, lz) { const h = HUM[nm]; if (!h) return; const [x, z] = e.W(lx, lz); (e.hums || (e.hums = [])).push({ s: h[0], x, y: 1.2, z, vol: h[1], range: 9, room: e }); }
 export function restock(e, g, shop, colliders) { e.hums = []; const list = SHELF[shop]; if (!list) return 0;
   let im = null; g.traverse((o) => { if (o.isInstancedMesh && o.geometry.type === 'BoxGeometry' && !im) im = o; }); if (!im) return 0;
   const ready = list.filter((n) => cache.get(n)); if (list.length && !ready.length) return 0;   // (still loading: the blocks stay this time)

@@ -34,5 +34,5 @@ export async function pavementProps(put, grid, rand, hums = null) { const { xs, 
   const poles = [bare(makeStickerPoleHello), bare(makeStickerPoleChips)], box = bare(makeHashtagBox);
   for (const z of zs) for (let i = 0; i < xs.length - 1; i++) { const x0 = xs[i] + RH + 8, x1 = xs[i + 1] - RH - 8; for (let x = x0 + rand() * 10; x < x1; x += 14 + rand() * 12) { const sd = rand() < 0.5 ? -1 : 1, kind = rand();
       if (kind < 0.45) { if (await put(poles[Math.floor(rand() * 2)], x, z + sd * (RH + 0.55), rand() * 6.28, 0.14, true, 0.16)) n++; }
-      else if (kind < 0.75) { const bz = z + sd * (WH - 0.32); if (await put(box, x, bz, sd > 0 ? Math.PI : 0, 0.14, true)) { n++; if (hums) hums.push({ s: 'electric_transformer_hum', x, y: 0.8, z: bz, vol: 0.1, range: 5 }); } } } }
+      else if (kind < 0.75) { const bz = z + sd * (WH - 0.32); if (await put(box, x, bz, sd > 0 ? Math.PI : 0, 0.14, true)) { n++; if (hums) hums.push({ s: 'electric_transformer_hum', x, y: 0.8, z: bz, vol: 0.03, range: 3.5 }); } } } }
   return n; }

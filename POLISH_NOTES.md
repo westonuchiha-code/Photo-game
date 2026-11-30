@@ -1514,12 +1514,12 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - outdoor sounds are muffled when you're inside.
 - Placed loops:
   - neon signs buzz, and the failing ones cut out with the light and spark as they come back;
-  - every street lamp hums quietly, and the dying ones buzz louder and click on and off with their flicker;
+  - the dying street lamps buzz and click on and off with their flicker (the working ones are silent);
   - every shop door has strip-light buzz;
   - alley and court AC units whirr;
   - the grey hashtag boxes give a transformer hum;
   - phone boxes have a bulb hum;
-  - every traffic light runs pedestrian-crossing beeps for 13 s in every 36;
+  - one light at each junction runs pedestrian-crossing beeps for 13 s in every 36;
   - the station's ticket machines hum;
   - inside the shops: arcade cabinets and the crane game (Pixel Games), static on the video shop's TV, and the cigarette machine and drinks fridge in Lucky 8 Mart.
 - Room tones (sound.js's synth room tone is silenced once the samples are loaded):
@@ -1537,6 +1537,6 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - a soft tap on menu buttons (not the driving pads);
   - a burst of tuning when the radio comes on;
   - the door-open chime when you get in a car;
-  - a siren while you drive a car with a light bar;
   - the platform chime when the train stops, and a door chime as its doors open and shut.
-- Now and then, outdoors: a muffled phone, alarm clock, smoke-alarm chirp, microwave, rice cooker, pager, entry buzzer, TV coming on or computer booting behind a door 8–30 m away (every 18–48 s). Sometimes a phone box rings for nobody (every 1–2.5 min, 6–28 m off).
+- Now and then, outdoors: a muffled phone, alarm clock, smoke-alarm chirp, microwave, rice cooker, pager, entry buzzer, TV coming on or computer booting behind a door 8–30 m away (every 45–105 s). Sometimes a phone box rings for nobody (every 3–6 min, 6–28 m off).
+- Levels: everything is set to sit in the background. Room tones come out about −45 dBFS, and fridges about −50, so you only hear them if you listen. Placed sounds have short ranges (a hashtag box carries 3.5 m, a phone box bulb 3 m, an AC unit 7 m). The chimes and the till are soft.
