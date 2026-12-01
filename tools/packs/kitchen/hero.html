@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }</script></head><body style="margin:0"><canvas id="c"></canvas><script type="module">
+// The store images: the whole pack set out as one kitchen. ?w=1600&h=1000&cam=0|1|2&finish=Oak|White -> window.__png
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1600), H = +(Q.get('h') || 1000), F = Q.get('finish') || 'Oak';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#e9e5de'); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; sc.environmentIntensity = 0.75;
+const TL = new THREE.TextureLoader(), rep = (n, u, v) => { const t = TL.load(`/assets/textures/${n}.png`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.colorSpace = THREE.SRGBColorSpace; return t; };
+// room: floor, back wall, left wall, a tiled splashback
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshStandardMaterial({ map: rep('walnut_floor', 9, 7), roughness: 0.55 })); floor.rotation.x = -Math.PI / 2; floor.position.set(2.8, 0, 3); floor.receiveShadow = true; sc.add(floor);
+const wallM = new THREE.MeshStandardMaterial({ color: '#c9cfc0', roughness: 0.9 });
+const back = new THREE.Mesh(new THREE.PlaneGeometry(9, 3), wallM); back.position.set(2.8, 1.5, 0); back.receiveShadow = true; sc.add(back);
+const left = new THREE.Mesh(new THREE.PlaneGeometry(7, 3), wallM); left.rotation.y = Math.PI / 2; left.position.set(-0.02, 1.5, 3); left.receiveShadow = true; sc.add(left);
+const tile = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.55), new THREE.MeshStandardMaterial({ map: rep('subway_tile', 14, 3), roughness: 0.25 })); tile.position.set(2.9, 1.175, 0.003); tile.receiveShadow = true; sc.add(tile);
+const L = new GLTFLoader(), cache = {};
+async function add(n, x, y, z, ry = 0) { if (!cache[n]) cache[n] = await L.loadAsync(`/dist-pack/kitchen/GLB/KP_${n}.glb`); const o = cache[n].scene.clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); sc.add(o); return o; }
+const z0 = 0.3, top = 0.9;
+await add(`TallCabinet_60_${F}`, 0.3, 0, z0); await add('Fridge', 0.92, 0, 0.33); await add(`DrawerCabinet_60_${F}`, 1.53, 0, z0); await add('Stove', 2.13, 0, 0.31);
+await add(`BaseCabinet_80_${F}`, 2.83, 0, z0); await add(`SinkCabinet_80_${F}`, 3.63, 0, z0); await add('Dishwasher', 4.33, 0, 0.29); await add('Worktop_60', 4.33, 0.87, z0); await add(`BaseCabinet_60_${F}`, 4.93, 0, z0);
+await add(`WallCabinet_60_${F}`, 1.53, 1.45, 0); await add('RangeHood', 2.13, 1.62, 0); await add(`WallCabinet_80_${F}`, 2.83, 1.45, 0); await add('WallShelf_80', 3.63, 1.4, 0);
+await add(`WallCabinet_60_${F}`, 4.33, 1.45, 0); await add(`WallCabinet_60_${F}`, 4.93, 1.45, 0);
+await add('SpiceRack', 1.53, 1.12, 0); await add('WallClock', 0.92, 1.95, 0);
+await add('Kettle', 1.4, top, 0.2); await add('PaperTowelHolder', 1.72, top, 0.12); await add('Saucepan', 1.99, 0.912, 0.18, 0.4); await add('FryingPan', 2.27, 0.912, 0.45, -0.5);
+await add('Microwave', 2.72, top, 0.18); await add('CuttingBoard', 3.0, top, 0.45, 0.15); await add('ChefKnife', 3.0, top + 0.024, 0.45, 0.35);
+await add('DishRack', 4.2, top, 0.25, 0.1); await add('CoffeeMaker', 4.82, top, 0.18); await add('KnifeBlock', 5.08, top, 0.16, -0.3); await add('Toaster', 1.53, top, 0.42, 0.25);
+for (let i = 0; i < 4; i++) await add('DinnerPlate', 3.38, 1.628 + i * 0.012, 0.11);
+await add('Bowl', 3.6, 1.628, 0.11); await add('Mug', 3.76, 1.628, 0.12, -0.6); await add('Mug', 3.86, 1.628, 0.1, -0.2); await add('DrinkingGlass', 3.96, 1.628, 0.12);
+await add('PedalBin', 5.45, 0, 0.3); await add('KitchenTable', 2.9, 0, 2.5, 0.0); await add('KitchenChair', 2.55, 0, 1.95, 0.15); await add('KitchenChair', 3.25, 0, 3.05, Math.PI + 0.1);
+await add('FruitBowl', 2.8, 0.76, 2.5); await add('DinnerPlate', 3.25, 0.76, 2.3); await add('Mug', 3.45, 0.76, 2.4, 0.8); await add('PendantLamp', 2.9, 2.75, 2.5);
+const sun = new THREE.DirectionalLight('#fff1dc', 2.2); sun.position.set(8, 6, 7); sun.target.position.set(2.8, 0.8, 1); sc.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.01;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 }); sun.shadow.camera.updateProjectionMatrix();
+const lamp = new THREE.PointLight('#ffd9a0', 1.6, 4, 1.5); lamp.position.set(2.9, 1.85, 2.5); sc.add(lamp);
+const cams = [[[5.9, 1.75, 5.0], [2.6, 1.0, 0.4], 42], [[3.0, 1.45, 2.4], [2.6, 1.0, 0.2], 50], [[5.3, 1.45, 3.4], [2.7, 0.85, 1.3], 46]];
+const [p, t, fov] = cams[+(Q.get('cam') || 0)]; const cam = new THREE.PerspectiveCamera(fov, W / H, 0.05, 50); cam.position.set(...p); cam.lookAt(...t);
+r.render(sc, cam); window.__png = r.domElement.toDataURL('image/png'); window.__done = true;
+</script></body></html>

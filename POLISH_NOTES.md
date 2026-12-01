@@ -1540,3 +1540,11 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   - the platform chime when the train stops, and a door chime as its doors open and shut.
 - Now and then, outdoors: a muffled phone, alarm clock, smoke-alarm chirp, microwave, rice cooker, pager, entry buzzer, TV coming on or computer booting behind a door 8–30 m away (every 45–105 s). Sometimes a phone box rings for nobody (every 3–6 min, 6–28 m off).
 - Levels: everything is set to sit in the background. Room tones come out about −45 dBFS, and fridges about −50, so you only hear them if you listen. Placed sounds have short ranges (a hashtag box carries 3.5 m, a phone box bulb 3 m, an AC unit 7 m). The chimes and the till are soft.
+
+## 164: Home Kitchen pack (for sale, separate from the game)
+- tools/packs/kitchen/: models.js (43 models: cabinets in Oak + White, appliances, furniture, small things; doors, drawers and
+  lids are separate nodes on their hinges), materials.js, textures.py (pack textures remade from the game's photo textures:
+  laminate_oak, g143_wood_counter, um_marble, g143_steel_scratched, b80_blackplastic, kc_paint), export.html/.cjs (GLB),
+  convert.py (Blender bpy: FBX + OBJ, shared Textures/), preview.html + shot.cjs, hero.html + heroshot.cjs (store images),
+  README.txt, LICENSE.txt, build.sh (everything -> dist-pack/HomeKitchenPack.zip; dist-pack is git-ignored).
+- Not used in the game. No PSX-pack textures in it.
