@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the whole Bathroom pack into dist-pack/bathroom and zips it (needs the dev server on :8123 at the repo root,
+# Builds the whole Bathroom pack into dist-pack/bathroom and zips it (no server needed,
 # and Blender's Python module in /tmp/bpyenv: python3 -m venv /tmp/bpyenv && /tmp/bpyenv/bin/pip install bpy).
 set -e; cd "$(dirname "$0")/../../.."; K=dist-pack/bathroom; P=tools/packs/bathroom
 rm -rf $K; mkdir -p $K

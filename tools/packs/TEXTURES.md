@@ -1,0 +1,70 @@
+# Photo texture library: what's usable for the asset packs
+
+From `assets/textures` (527 base textures, PSX-pack `px_*` left out: those can't be resold). Every pack texture is remade
+from these by a pack's `textures.py` (evened, tinted, normal map). Don't use anything with a real brand, a real person,
+other people's artwork, or readable real text. Status: **used** (in a pack) / **good** / **maybe** / **no** (and why).
+
+## Wood
+| texture | looks like | status |
+|---|---|---|
+| laminate_oak | light oak, strong grain | used: kitchen/bathroom Oak |
+| g143_wood_counter | warm walnut | used: Walnut (kitchen, bathroom, bedroom) |
+| ab_wood | pale pine / ash, fine straight grain | used: bedroom Ash |
+| g147_pole_brown | very dark brown wood, fine grain | used: bedroom DarkWood |
+| burl | burl veneer (mirrored) | used: bedroom jewellery box |
+| liv_wood, dn_walnut | dark polished wood | good (living room) |
+| dn_rustic, dn_tan, dn_cube | honey pine, wide grain | good (cabin / rustic) |
+| butcher_block, slat_wood | end-grain block, slats | good (kitchen extras) |
+| wd_plank_a..d, g147_wood_plank, g144_wood_grey*, g144_wood_knot, g144_wood_bolted | old planks, weathered grey wood | good (abandoned, outdoor, pallets) |
+| walnut_floor, wood_floor, b82_oak | floorboards | good (scene floors) |
+| osb, ab_osb, g141_plywood, wh_ply, i4_ply | OSB / plywood | good (storage, workshop, abandoned boarding) |
+| shr_redwood, tr_cedar, g145_siding_cedar | red cedar | good (outdoor) |
+
+## Fabric, leather, soft
+| texture | looks like | status |
+|---|---|---|
+| fb_fleece | terry / fleece | used: towels (bathroom) |
+| fb_cotton | plain cotton | used: bedroom sheets |
+| b82_canvasgrey, b82_canvasblue | linen / canvas weave | used: bedroom duvet, curtains |
+| fb_knit | knit jersey | used: bedroom knit blanket |
+| b82_chenille | chenille | used: bedroom bedspread |
+| fb_velour | velour | used: bedroom upholstered headboard, stool seat |
+| fb_plaid_red, fb_plaid_navy | tartan | used: bedroom throw, clothes |
+| fb_denim | denim | used: bedroom clothes |
+| op_tan | plain tan leather | used: bedroom suitcase (Leather) |
+| op_leather | quilted / tufted leather | good (upholstery; the quilting shows) |
+| sn_chevron | woven chevron rug | used: bedroom rug |
+| dn_carpet | carpet with a weave | used: bedroom round rug |
+| liv_shade | fabric lampshade | used: bedroom lamps |
+| door_mat, g138_floor_backroom | coir mat, carpet tile | good |
+| i3_cloth, shr_bib, m48_rose | printed fabrics | maybe (busy) |
+
+## Metal, plastic, stone, glass
+| texture | looks like | status |
+|---|---|---|
+| g143_steel_scratched | steel | used: BrushedSteel |
+| b80_blackplastic | black plastic | used: BlackPlastic |
+| i7_brass | brushed brass | used: bedroom brass |
+| b85_bronze | dark bronze | good (lamps, handles) |
+| um_marble | white marble | used: kitchen worktops |
+| b82_quartz, g145_counter_fleck*, terrazzo, b85_zinc | stone / terrazzo worktops | good (bathroom, café) |
+| gf_galv, g132_galv_streaked, b85_zinc | galvanised | good (street, workshop) |
+| g144_corten*, g132_rustpaint, b84_rust, b82_rust, rusty_paint, g141_rust_roof | rust | good (abandoned, industrial) |
+| b82_blueplastic, b85_blueplastic, store_crate_* | plastic, crates | good (store, storage) |
+| g131_mat, tactile_plate, b86_greentread, b82_tread_* | rubber mats, treadplate | good (workshop, street) |
+
+## Walls, floors, tiles (scene backdrops, and abandoned variants)
+| texture | status |
+|---|---|
+| subway_tile, b86_walltile, b86_floortile, wall_gray_tile, em_tile, rs_tile, triangle_tile, g147_tile_black | used in store scenes; good for bathroom / café |
+| kc_paint, st_paint, wp_teal, vinyl_green, th_plaster, g143_plaster, i5_plaster | good (walls; WhitePaint is from kc_paint) |
+| ab_peel*, ab_ceil*, ab_stucco, ab_tan_*, ab_particle*, ab_chip_metal, g137_grime_wall, gf_mildew, i3_soot, wd_crackle* | good (abandoned variants: peeling paint, stains, mould) |
+| bricks (ba_brick, cy_brick, hs_*, i4_brick_*, wall_red_brick, sg_*), concrete, pavers, asphalt | good (street pack, scene floors) |
+
+## Not for packs
+- Anything with readable signs, brands or people: airlie_sign, apt_name_stone, liquor_face, tire_*, parking_sign, rental_sign_face,
+  two_rivers_face, poster, news_box_logo, np_*, rv_*, kc_*/kv_*/kt_* (vehicles), cb_*, st_front/hood, tr_front, mailboxes, no_trespassing.
+- canvas_*, art_*, i5_mural, liv_painting, g145_drawing_*: artwork by people in the photos (not ours to sell). Picture frames in packs get
+  procedurally drawn art instead.
+- food_*, i3_/i4_ food, soup_*: photographed food. Possible later for a food-props pack, but check each photo first.
+- Ground, bark, leaves, plants, sky: fine to use, but organic models don't suit the code-built style.

@@ -1554,3 +1554,13 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   pack name; each pack has models.js (exports CATALOGUE, finish, PREFIX), materials.js, textures.py, hero.html, README, LICENSE, build.sh.
 - tools/packs/bathroom: 31 models (BP_ prefix) built from the kitchen pack's parts and materials, plus towel textures from
   fb_fleece. build.sh keeps only the textures the models use. Output: dist-pack/BathroomPack.zip.
+
+## 166: Bedroom pack, texture catalogue, no-server pack tools
+- tools/packs/TEXTURES.md: every non-PSX photo texture sorted by what it can be in a pack (and which can't be sold:
+  brands, signs, people, other people's artwork).
+- tools/packs/texlib.py: shared texture helpers. tools/packs/serve.cjs: the pack tools serve the repo to the browser
+  from disk, so no web server is needed.
+- tools/packs/bedroom: 35 models (BR_ prefix). New textures from ab_wood, g147_pole_brown, burl, fb_cotton,
+  b82_canvasgrey, fb_knit, b82_chenille, fb_velour, fb_plaid_*, fb_denim, op_tan, sn_chevron, dn_carpet, liv_shade.
+  Cushions and pillows are squashed spheres (soft()); picture-frame art is drawn in materials.js.
+- kitchen door()/drawer() take pull = 'knob' (brass knobs); default unchanged.

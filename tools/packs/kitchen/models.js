@@ -87,10 +87,12 @@ export function door(g, name, side, w, h, x, y, zFront, mat, handleAt = 'top', p
   const hx = x + (side < 0 ? -w / 2 : w / 2), n = node(g, name, hx, y, zFront), cx = -side * w / 2;
   shakerFront(n, w, h, mat, cx, 0, 0);
   const px = cx - side * (w / 2 - 0.045), py = handleAt === 'top' ? h / 2 - 0.12 : handleAt === 'bottom' ? -h / 2 + 0.12 : 0;
-  barHandle(n, px, py, 0.02, Math.min(0.16, h * 0.4), true); return n;
+  if (pull === 'knob') knob(n, px, py, 0.02); else barHandle(n, px, py, 0.02, Math.min(0.16, h * 0.4), true); return n;
 }
-export function drawer(g, name, w, h, y, zFront, depth, mat) {   // slides along +z: front, handle and the box behind it
-  const n = node(g, name, 0, y, zFront); shakerFront(n, w, h, mat, 0, 0, 0); barHandle(n, 0, 0, 0.02, Math.min(0.32, w * 0.5), false);
+export function knob(n, x, y, z, mat = 'Brass') { put(n, LA([[0, 0], [0.008, 0], [0.006, 0.012], [0.016, 0.02], [0.017, 0.028], [0.012, 0.034], [0, 0.035]], 18), mat, x, y, z, PI / 2); }
+export function drawer(g, name, w, h, y, zFront, depth, mat, pull = 'bar') {   // slides along +z: front, handle (a bar, or 'knob': two knobs) and the box behind it
+  const n = node(g, name, 0, y, zFront); shakerFront(n, w, h, mat, 0, 0, 0);
+  if (pull === 'knob') { for (const s of w > 0.5 ? [-1, 1] : [0]) knob(n, s * w * 0.25, 0, 0.02); } else barHandle(n, 0, 0, 0.02, Math.min(0.32, w * 0.5), false);
   const bw = w - 0.07, bh = Math.max(0.06, h - 0.06), t = 0.012;
   for (const s of [-1, 1]) put(n, BX(t, bh, depth), 'WhitePaint', s * (bw / 2 - t / 2), -h / 2 + 0.03 + bh / 2, -depth / 2);
   put(n, BX(bw, t, depth), 'WhitePaint', 0, -h / 2 + 0.03 + t / 2, -depth / 2); put(n, BX(bw, bh, t), 'WhitePaint', 0, -h / 2 + 0.03 + bh / 2, -depth + t / 2);
