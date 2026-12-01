@@ -1548,3 +1548,9 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   convert.py (Blender bpy: FBX + OBJ, shared Textures/), preview.html + shot.cjs, hero.html + heroshot.cjs (store images),
   README.txt, LICENSE.txt, build.sh (everything -> dist-pack/HomeKitchenPack.zip; dist-pack is git-ignored).
 - Not used in the game. No PSX-pack textures in it.
+
+## 165: Bathroom pack (for sale, separate from the game)
+- The pack tools are shared now: tools/packs/{export.html,export.cjs,preview.html,shot.cjs,heroshot.cjs,convert.py} take the
+  pack name; each pack has models.js (exports CATALOGUE, finish, PREFIX), materials.js, textures.py, hero.html, README, LICENSE, build.sh.
+- tools/packs/bathroom: 31 models (BP_ prefix) built from the kitchen pack's parts and materials, plus towel textures from
+  fb_fleece. build.sh keeps only the textures the models use. Output: dist-pack/BathroomPack.zip.

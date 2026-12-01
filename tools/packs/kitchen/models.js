@@ -8,15 +8,15 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const PI = Math.PI;
+export const PI = Math.PI, PREFIX = 'KP_';
 // texture tiles per metre [u, v] for the textured materials (box-projected UVs use these, so texel density matches)
-const TILE = { Oak: [2.4, 1.2], Walnut: [1.4, 1.4], Marble: [0.9, 0.45], BrushedSteel: [2, 2], BlackPlastic: [4, 4], WhitePaint: [2, 2] };
-const finishOf = { Oak: 'Oak', White: 'WhitePaint' };
-let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+export const TILE = { Oak: [2.4, 1.2], Walnut: [1.4, 1.4], Marble: [0.9, 0.45], BrushedSteel: [2, 2], BlackPlastic: [4, 4], WhitePaint: [2, 2] };
+export const finishOf = { Oak: 'Oak', White: 'WhitePaint' };
+let seed = 1; export const setSeed = (n) => { seed = n; }; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 // ---- parts -------------------------------------------------------------------------------------------------------
 // add a part to a node: the geometry is moved into node space and given UVs, then kept as a mesh for merging
-function put(node, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}) {
+export function put(node, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}) {
   geo = geo.index ? geo : (geo.setIndex([...Array(geo.attributes.position.count).keys()]), geo);
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(o.sx || 1, o.sy || 1, o.sz || 1));
   geo.applyMatrix4(m);
@@ -25,7 +25,7 @@ function put(node, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}
   if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
   node.userData.parts = node.userData.parts || []; node.userData.parts.push([mat, geo]); return geo;
 }
-function boxUV(geo, mat, grain) {   // project from the dominant axis of each vertex normal, in metres x TILE, offset at random
+export function boxUV(geo, mat, grain) {   // project from the dominant axis of each vertex normal, in metres x TILE, offset at random
   const [tu, tv] = TILE[mat], p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2), ou = rnd(), ov = rnd();
   for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let u, v;
     if (ay >= ax && ay >= az) { [u, v] = grain === 'x' ? [p.getZ(i), p.getX(i)] : [p.getX(i), p.getZ(i)]; }
@@ -34,24 +34,24 @@ function boxUV(geo, mat, grain) {   // project from the dominant axis of each ve
     uv[i * 2] = u * tu + ou; uv[i * 2 + 1] = v * tv + ov; }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
-function scaleUV(geo, uu, vv, mat) { const [tu, tv] = TILE[mat], a = geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * uu * tu, a.getY(i) * vv * tv); }
+export function scaleUV(geo, uu, vv, mat) { const [tu, tv] = TILE[mat], a = geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * uu * tu, a.getY(i) * vv * tv); }
 
-const RB = (w, h, d, r = 0.004, s = 2) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
-const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const CY = (rt, rb, h, s = 16, open = false) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open);
-const LA = (pts, s = 24) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), s);
-const TO = (R, r, arc = PI * 2, s = 24, rs = 8) => new THREE.TorusGeometry(R, r, rs, s, arc);
-const SP = (r, ws = 14, hs = 10) => new THREE.SphereGeometry(r, ws, hs);
-function TU(pts, r, seg = 24, rs = 8, closed = false) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, 'catmullrom', 0.2), seg, r, rs, closed); }
-function EX(shape, depth, bev = 0.002) { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -depth / 2); return g; }
-function rrect(w, h, r, s = new THREE.Shape(), x = 0, y = 0, hole = false) {   // rounded rectangle path centred on x, y
+export const RB = (w, h, d, r = 0.004, s = 2) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+export const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+export const CY = (rt, rb, h, s = 16, open = false) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open);
+export const LA = (pts, s = 24) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), s);
+export const TO = (R, r, arc = PI * 2, s = 24, rs = 8) => new THREE.TorusGeometry(R, r, rs, s, arc);
+export const SP = (r, ws = 14, hs = 10) => new THREE.SphereGeometry(r, ws, hs);
+export function TU(pts, r, seg = 24, rs = 8, closed = false) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, 'catmullrom', 0.2), seg, r, rs, closed); }
+export function EX(shape, depth, bev = 0.002) { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -depth / 2); return g; }
+export function rrect(w, h, r, s = new THREE.Shape(), x = 0, y = 0, hole = false) {   // rounded rectangle path centred on x, y
   const P = hole ? new THREE.Path() : s; P.moveTo(x - w / 2 + r, y - h / 2); P.lineTo(x + w / 2 - r, y - h / 2); P.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h / 2 + r);
   P.lineTo(x + w / 2, y + h / 2 - r); P.quadraticCurveTo(x + w / 2, y + h / 2, x + w / 2 - r, y + h / 2); P.lineTo(x - w / 2 + r, y + h / 2);
   P.quadraticCurveTo(x - w / 2, y + h / 2, x - w / 2, y + h / 2 - r); P.lineTo(x - w / 2, y - h / 2 + r); P.quadraticCurveTo(x - w / 2, y - h / 2, x - w / 2 + r, y - h / 2);
   if (hole) s.holes.push(P); return s;
 }
-const node = (parent, name, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y, z); parent.add(g); return g; };
-const root = (name) => { const g = new THREE.Group(); g.name = 'KP_' + name; return g; };
+export const node = (parent, name, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y, z); parent.add(g); return g; };
+export const root = (name) => { const g = new THREE.Group(); g.name = 'KP_' + name; return g; };
 
 // finish: merge every node's parts by material into one mesh each (named node_material)
 export function finish(g, M) {
@@ -62,19 +62,19 @@ export function finish(g, M) {
 }
 
 // ---- shared bits ---------------------------------------------------------------------------------------------------
-function barHandle(n, x, y, z, len, vertical = true) {   // chrome bar pull on two posts; z = the face it is fixed to
+export function barHandle(n, x, y, z, len, vertical = true) {   // chrome bar pull on two posts; z = the face it is fixed to
   const r = 0.0055, off = 0.028;
   if (vertical) { put(n, CY(r, r, len, 12), 'Chrome', x, y, z + off); for (const s of [-1, 1]) put(n, CY(0.004, 0.004, off, 10), 'Chrome', x, y + s * (len / 2 - 0.02), z + off / 2, PI / 2); }
   else { put(n, CY(r, r, len, 12), 'Chrome', x, y, z + off, 0, 0, PI / 2); for (const s of [-1, 1]) put(n, CY(0.004, 0.004, off, 10), 'Chrome', x + s * (len / 2 - 0.02), y, z + off / 2, PI / 2); }
 }
-function shakerFront(n, w, h, mat, cx = 0, cy = 0, z = 0) {   // a shaker door / drawer front: frame + recessed panel, back face at z
+export function shakerFront(n, w, h, mat, cx = 0, cy = 0, z = 0) {   // a shaker door / drawer front: frame + recessed panel, back face at z
   const t = 0.02, f = Math.min(0.065, w * 0.2, h * 0.2);
   put(n, RB(w, f, t, 0.003), mat, cx, cy + h / 2 - f / 2, z + t / 2); put(n, RB(w, f, t, 0.003), mat, cx, cy - h / 2 + f / 2, z + t / 2);
   put(n, RB(f, h - 2 * f + 0.002, t, 0.003), mat, cx - w / 2 + f / 2, cy, z + t / 2); put(n, RB(f, h - 2 * f + 0.002, t, 0.003), mat, cx + w / 2 - f / 2, cy, z + t / 2);
   put(n, BX(w - 2 * f + 0.004, h - 2 * f + 0.004, 0.012), mat, cx, cy, z + 0.006);
 }
 // a hollow cabinet carcass, front at z = d/2; inside in white
-function carcass(n, w, h, d, y0, sideMat, shelves = [], top = true) {
+export function carcass(n, w, h, d, y0, sideMat, shelves = [], top = true) {
   const t = 0.018;
   for (const s of [-1, 1]) put(n, BX(t, h, d), sideMat, s * (w / 2 - t / 2), y0 + h / 2, 0);
   put(n, BX(w - 2 * t, t, d), 'WhitePaint', 0, y0 + t / 2, 0); put(n, BX(w - 2 * t, h, 0.006), 'WhitePaint', 0, y0 + h / 2, -d / 2 + 0.003);
@@ -83,21 +83,21 @@ function carcass(n, w, h, d, y0, sideMat, shelves = [], top = true) {
   for (const y of shelves) put(n, BX(w - 2 * t - 0.004, t, d - 0.03), 'WhitePaint', 0, y0 + y, 0.01);
 }
 // a door hung on its left (side -1) or right (side 1) edge: the node sits on the hinge line, the door is drawn out from it
-function door(g, name, side, w, h, x, y, zFront, mat, handleAt = 'top', pull = 'bar') {
+export function door(g, name, side, w, h, x, y, zFront, mat, handleAt = 'top', pull = 'bar') {
   const hx = x + (side < 0 ? -w / 2 : w / 2), n = node(g, name, hx, y, zFront), cx = -side * w / 2;
   shakerFront(n, w, h, mat, cx, 0, 0);
   const px = cx - side * (w / 2 - 0.045), py = handleAt === 'top' ? h / 2 - 0.12 : handleAt === 'bottom' ? -h / 2 + 0.12 : 0;
   barHandle(n, px, py, 0.02, Math.min(0.16, h * 0.4), true); return n;
 }
-function drawer(g, name, w, h, y, zFront, depth, mat) {   // slides along +z: front, handle and the box behind it
+export function drawer(g, name, w, h, y, zFront, depth, mat) {   // slides along +z: front, handle and the box behind it
   const n = node(g, name, 0, y, zFront); shakerFront(n, w, h, mat, 0, 0, 0); barHandle(n, 0, 0, 0.02, Math.min(0.32, w * 0.5), false);
   const bw = w - 0.07, bh = Math.max(0.06, h - 0.06), t = 0.012;
   for (const s of [-1, 1]) put(n, BX(t, bh, depth), 'WhitePaint', s * (bw / 2 - t / 2), -h / 2 + 0.03 + bh / 2, -depth / 2);
   put(n, BX(bw, t, depth), 'WhitePaint', 0, -h / 2 + 0.03 + t / 2, -depth / 2); put(n, BX(bw, bh, t), 'WhitePaint', 0, -h / 2 + 0.03 + bh / 2, -depth + t / 2);
   return n;
 }
-function plinth(g, w, d) { put(g, BX(w - 0.004, 0.1, d - 0.06), 'BlackPlastic', 0, 0.05, -0.03); }
-function worktop(g, w, d = 0.62, hole = null) {   // marble top on y 0.87..0.9; hole: [w, d, z] for a sink
+export function plinth(g, w, d) { put(g, BX(w - 0.004, 0.1, d - 0.06), 'BlackPlastic', 0, 0.05, -0.03); }
+export function worktop(g, w, d = 0.62, hole = null) {   // marble top on y 0.87..0.9; hole: [w, d, z] for a sink
   if (!hole) { put(g, RB(w, 0.03, d, 0.004), 'Marble', 0, 0.885, 0.01, 0, 0, 0, { grain: 'x' }); return; }
   const s = rrect(w, d, 0.002); rrect(hole[0], hole[1], 0.04, s, 0, -hole[2], true);
   put(g, EX(s, 0.026, 0.002), 'Marble', 0, 0.885, 0.01, -PI / 2, 0, 0, { grain: 'x' });

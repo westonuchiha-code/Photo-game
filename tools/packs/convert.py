@@ -1,4 +1,4 @@
-# GLB -> FBX + OBJ with Blender's Python module (pip install bpy).  /tmp/bpyenv/bin/python tools/packs/kitchen/convert.py dist-pack/kitchen
+# GLB -> FBX + OBJ with Blender's Python module (pip install bpy).  /tmp/bpyenv/bin/python tools/packs/convert.py dist-pack/<pack>
 # Textures are written once to Textures/ (named <Material>_<map>.png) and the FBX/OBJ files point to them with relative paths.
 import bpy, sys, os, glob
 root = os.path.abspath(sys.argv[-1]); tex_dir = os.path.join(root, 'Textures')

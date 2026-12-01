@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }</script></head><body style="margin:0"><canvas id="c"></canvas><script type="module">
-// Renders the exported GLBs (loaded back, so this checks the files): ?f=a,b,c&cols=6&t=320 -> window.__png (a labelled sheet)
+// ?pack=<name>&prefix=KP_: renders the exported GLBs (loaded back, so this checks the files): ?f=a,b,c&cols=6&t=320 -> window.__png (a labelled sheet)
 // &single=1 renders each to its own image instead: window.__pngs = [[name, png]]
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -11,9 +11,9 @@ r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture, L = new GLTFLoader(), out = [], labels = [];
 const view = Q.get('view') || 'front';
 for (let i = 0; i < names.length; i++) {
-  const gl = await L.loadAsync(`/dist-pack/kitchen/GLB/KP_${names[i]}.glb`), obj = gl.scene;
+  const gl = await L.loadAsync(`/dist-pack/${Q.get('pack')}/GLB/${Q.get('prefix') || 'KP_'}${names[i]}.glb`), obj = gl.scene;
   if (Q.has('open')) obj.traverse((o) => { const fold = /Door_Oven/.test(o.name) || (o.name === 'Door' && /Dishwasher/.test(names[i]));
-    if (fold) o.rotation.x = 1.3; else if (/^Door/.test(o.name)) o.rotation.y = (o.position.x > 0.001 ? 1 : o.position.x < -0.001 ? -1 : 0) * 1.4; if (/^Drawer/.test(o.name)) o.position.z += 0.25; if (o.name === 'Lid') o.rotation.x = -1.0; });
+    if (fold) o.rotation.x = 1.3; else if (/^Door/.test(o.name)) o.rotation.y = (o.position.x > 0.001 ? 1 : o.position.x < -0.001 ? -1 : 0) * 1.4; if (/^Drawer/.test(o.name)) o.position.z += 0.25; if (o.name === 'Lid') o.rotation.x = /Toilet/.test(names[i]) ? -1.5 : -1.0; if (o.name === 'Screen') o.rotation.y = 0.9; });
   const sc = new THREE.Scene(); sc.background = new THREE.Color(Q.get('bg') || '#d9d7d2'); sc.environment = env;
   const sun = new THREE.DirectionalLight('#fff4e6', 1.6); sc.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0005;
   obj.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); sc.add(obj);
