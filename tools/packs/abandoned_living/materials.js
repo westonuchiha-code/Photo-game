@@ -6,7 +6,7 @@ import { dirty } from '../abandoned_kitchen/materials.js';
 import { dirtyBedroom } from '../abandoned_bedroom/materials.js';
 export function makeMaterials(base) {
   const M = dirtyBedroom(dirty(living(base), base), base), L = new THREE.TextureLoader();
-  const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = (n, srgb) => { const t = L.load(`${base}${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const O = (key, name, map, nrm, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: map ? tex(`${map}_BaseColor`, true) : null, normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o }); m.name = name; M[key] = m; return m; };
   const NRM = { Rosewood: 'Rosewood', Pine: 'Pine', QuiltedLeather: 'QuiltedLeather', ChenilleGrey: 'Chenille', VelourMustard: 'Velour', LinenBlue: 'LinenBlue', KnitCharcoal: 'Knit', Coir: 'Coir', RugPattern: 'RugPattern', Bark: 'Bark' };
   for (const n of ['Rosewood', 'Pine', 'QuiltedLeather', 'ChenilleGrey', 'VelourMustard', 'LinenBlue', 'KnitCharcoal', 'Coir', 'RugPattern', 'Bark', 'EndGrain'])

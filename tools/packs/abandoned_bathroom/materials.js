@@ -5,7 +5,7 @@ import { makeMaterials as bathroom } from '../bathroom/materials.js';
 import { dirty } from '../abandoned_kitchen/materials.js';
 export function makeMaterials(base) {
   const M = dirty(bathroom(base), base), L = new THREE.TextureLoader();
-  const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = (n, srgb) => { const t = L.load(`${base}${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const O = (key, name, map, nrm, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: map ? tex(`${map}_BaseColor`, true) : null, normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o }); m.name = name; M[key] = m; return m; };
   O('Ceramic', 'CeramicStained', 'CeramicStained', null, { roughness: 0.4 });
   O('Mirror', 'MirrorCracked', 'MirrorCracked', null, { roughness: 0.12, metalness: 0.9 });

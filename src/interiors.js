@@ -68,7 +68,7 @@ export function makeInteriors({ scene, district, colliders, areas, onBuild = nul
       if (want) build(want);
       // light the interior you're in (or about to enter)
       let best = null; for (const e of near) if (e.group && (inside(e, pos.x, pos.z) || e.d < 5) && (!best || e.d < best.d)) best = e;
-      if (best && best !== litFor) { litFor = best; best.lights.forEach((p, i) => lamps[i].position.set(p[0], p[1], p[2])); } }
+      if (best && best !== litFor) { litFor = best; const dim = best.group && best.group.userData.abandoned; best.lights.forEach((p, i) => { lamps[i].position.set(p[0], p[1], p[2]); lamps[i].intensity = dim ? 1.6 : 7; lamps[i].color.set(dim ? '#b8c4d0' : '#fff0dc'); }); } }   /* (a derelict flat: only grey daylight from somewhere) */
     let changed = false;
     for (const e of near) { e.target = Math.max(canOpen && e.group && e.d < 3.2 ? 1 : 0, e.ajar || 0);   /* (ajar: left a little open by nobody) */ /* (the door shuts behind you once you're well inside: see `enclosed`) */ if (e.t !== e.target) { e.t += Math.sign(e.target - e.t) * Math.min(Math.abs(e.target - e.t), dt * 2.8); e.doorCol.active = e.t < 0.6; setDoor(list.indexOf(e)); changed = true; } }
     if (changed) doors.instanceMatrix.needsUpdate = true;

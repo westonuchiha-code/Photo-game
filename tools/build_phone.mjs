@@ -25,7 +25,7 @@ while (todo.length) { const f = todo.pop(); if (files.has(f)) continue; files.ad
 const all = fs.readdirSync(TEX), base = new Map(all.filter((n) => n.endsWith('.png')).map((n) => [n.slice(0, -4), n]));
 const normalOf = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/normals.js'), 'utf8').match(/NORMAL_OF = (\{[\s\S]*?\});/)[1]);
 const want = new Set();
-const GENERATORS = /[\\/](phone|district|interiors|interiors91|furniture88|kitchen89|office90|civic93|street92|kit|people96|body97|carbody|trees|sky|house94|factory95|garden87|psx_[a-z_]+|fill_kit|texmix|kit)\.js$/;   // read by scanning; every other file by running
+const GENERATORS = /[\\/](phone|district|interiors|interiors91|furniture88|kitchen89|office90|civic93|street92|kit|people96|body97|carbody|trees|sky|house94|factory95|garden87|psx_[a-z_]+|fill_kit|texmix|kit|pk_textures)\.js$/;   // read by scanning; every other file by running
 for (const f of files) { if (!GENERATORS.test(f)) continue;
   const src = fs.readFileSync(f, 'utf8');
   for (const m of src.matchAll(/['"`]([A-Za-z0-9_]+)['"`]/g)) if (base.has(m[1])) want.add(m[1]);          // 'name'

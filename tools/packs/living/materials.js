@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { makeMaterials as bedroom } from '../bedroom/materials.js';
 export function makeMaterials(base) {
   const M = bedroom(base), L = new THREE.TextureLoader(), S = (name, o) => { const m = new THREE.MeshStandardMaterial(o); m.name = name; M[name] = m; return m; };
-  const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const tex = (n, srgb) => { const t = L.load(`${base}${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const T = (name, color, nrm, o = {}) => S(name, { map: tex(`${color}_BaseColor`, true), normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o });
   T('Rosewood', 'Rosewood', 'Rosewood', { roughness: 0.35 }); T('Pine', 'Pine', 'Pine', { roughness: 0.5 }); T('QuiltedLeather', 'QuiltedLeather', 'QuiltedLeather', { roughness: 0.5 });
   T('ChenilleGrey', 'ChenilleGrey', 'Chenille', { roughness: 1 }); T('VelourMustard', 'VelourMustard', 'Velour', { roughness: 0.75 }); T('LinenBlue', 'LinenBlue', 'LinenBlue', { roughness: 0.95 });

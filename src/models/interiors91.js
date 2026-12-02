@@ -13,6 +13,7 @@ import { makeFridge, makeStove, makeBaseCabinet, makeWallCabinet, makeKitchenTab
 import { makeWorkstation, makeFilingCabinet, makeCopier, makeWaterCooler, makeWhiteboard, makeCorkBoard, makeWasteBin, makePartition } from './office90.js';
 import { makeHospitalBed, makeDripStand, makeTrolley, makeWheelchair, makeWaitingChairs, makeReceptionDesk, makeHoldingCell, makeLockers, makeFrontCounter, makeStudentDesk, makeChalkboard, makeTeacherDesk, makeWallSign } from './civic93.js';
 import { F, fitText } from '../fonts.js';
+import { pack } from './packfurn.js';
 
 const PI = Math.PI, H = 2.6, T = 0.1;
 const WALLS = ['#d8d2c4', '#cfd6d2', '#e0d6c0', '#d2cfd8', '#d6dccc', '#e2dcd2'];
@@ -23,7 +24,12 @@ const RUGS = ['#8a4a3a', '#5a6a7a', '#6a5a3a', '#4a6a5a', '#7a4a5a'];
 
 export function makeInterior({ U, V, doorX, type = 'flat', seed = 1 }) {
   const g = new THREE.Group(); g.name = 'interior_' + type; const cols = [], r = rng(seed * 7919 + 13), pick = (a) => a[Math.floor(r() * a.length)];
-  const wallM = mat('sg_plaster', { to: pick(WALLS), rough: 0.9 }), trim = mat('sg_plaster', { to: '#ecebe4', rough: 0.6 });
+  // a quarter of the flats and studios are derelict: peeling walls, dark floors, the abandoned packs' furniture, debris, no lights
+  const hz = Math.sin(seed * 91.7 + 3.1) * 43758.5453, ab = (type === 'flat' || type === 'studio') && hz - Math.floor(hz) < 0.25; g.userData.abandoned = ab;   // (a hash: the rng's first value climbs with the seed)
+  const dk = (c) => ab ? '#' + new THREE.Color(c).multiplyScalar(0.62).getHexString() : c;
+  const wallM = ab ? mat(pick(['ab_peel_stain', 'ab_tan_mottled', 'ab_peel2']), { to: dk(pick(WALLS)), rough: 0.95 }) : mat('sg_plaster', { to: pick(WALLS), rough: 0.9 }), trim = mat('sg_plaster', { to: dk('#ecebe4'), rough: 0.6 });
+  // a pack model (tools/packs via packfurn.js), clean or abandoned to suit the flat; a missing one is just left out
+  const P = (name, x, z, ry = 0, y = 0) => { try { const o = pack(name, { abandoned: ab }); put(o, x, z, ry, y); return o; } catch (e) { console.warn('pack', name, e && e.message); return null; } };
   const put = (o, x, z, ry = 0, y = 0) => { o.position.set(x, y, z); o.rotation.y = ry; g.add(o); for (const c of (o.userData.colliders || (o.userData.collider ? [o.userData.collider] : []))) { const cs = Math.cos(ry), sn = Math.sin(ry); const pts = [[c[0], c[2]], [c[1], c[2]], [c[0], c[3]], [c[1], c[3]]].map(([px, pz]) => [x + px * cs + pz * sn, z - px * sn + pz * cs]); cols.push([Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))]); } return o; };
   // walls: along x at depth z, or along z at x; `gaps` = [[from, to], ...] doorways (a lintel is left above each)
   const wall = (alongX, c, a, b, gaps = [], collide = true) => { let p = a; const segs = []; for (const [g0, g1] of [...gaps].sort((q, w) => q[0] - w[0])) { if (g0 > p) segs.push([p, g0]); p = g1; if (alongX) box(g1 - g0, H - 2.05, T, wallM, (g0 + g1) / 2, 2.05 + (H - 2.05) / 2, c, g, 2.4); else box(T, H - 2.05, g1 - g0, wallM, c, 2.05 + (H - 2.05) / 2, (g0 + g1) / 2, g, 2.4); } if (b > p) segs.push([p, b]);
@@ -31,8 +37,8 @@ export function makeInterior({ U, V, doorX, type = 'flat', seed = 1 }) {
   // shell: front wall with the street doorway, back + side walls (the building's own walls are just outside these)
   wall(true, T / 2, 0, U, [[doorX - 0.55, doorX + 0.55]], false); wall(true, V - T / 2, 0, U, [], false); wall(false, T / 2, 0, V, [], false); wall(false, U - T / 2, 0, V, [], false);
   const ceil = flat(0, U, 0, V, H, mat('b82_speckle', { to: '#e6e2da', side: THREE.DoubleSide }), g, 1.2); ceil.castShadow = false;
-  const lightPanel = (x, z, w = 0.5, d = 0.5) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.9, 1.7), toneMapped: false })); m.position.set(x, H - 0.016, z); g.add(m); };
-  const floorOf = (x0, x1, z0, z1, kind) => { const F0 = { wood: ['wood_floor', pick(['#a87a52', '#96704a', '#b08660'])], dark: ['walnut_floor', '#7a5236'], oak: ['laminate_oak', '#b89468'], tile: ['b86_floortile', '#a89a84'], bath: ['ab_tile', '#8e8a80'], carpet: ['dn_carpet', pick(['#4a5560', '#5a5248', '#48584e'])], shop: ['store_floor', '#9a9892'] }[kind]; flat(x0, x1, z0, z1, 0.004, mat(F0[0], { to: F0[1], rough: kind === 'carpet' ? 1 : 0.45 }), g, kind === 'tile' || kind === 'bath' ? 1.1 : 1.5); };
+  const lightPanel = (x, z, w = 0.5, d = 0.5) => { if (ab) return; const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.9, 1.7), toneMapped: false })); m.position.set(x, H - 0.016, z); g.add(m); };
+  const floorOf = (x0, x1, z0, z1, kind) => { const F0 = { wood: ['wood_floor', pick(['#a87a52', '#96704a', '#b08660'])], dark: ['walnut_floor', '#7a5236'], oak: ['laminate_oak', '#b89468'], tile: ['b86_floortile', '#a89a84'], bath: ['ab_tile', '#8e8a80'], carpet: ['dn_carpet', pick(['#4a5560', '#5a5248', '#48584e'])], shop: ['store_floor', '#9a9892'] }[kind]; flat(x0, x1, z0, z1, 0.004, mat(F0[0], { to: dk(F0[1]), rough: kind === 'carpet' || ab ? 1 : 0.45 }), g, kind === 'tile' || kind === 'bath' ? 1.1 : 1.5); };
   const skirt = () => { for (const [x0, x1, z0, z1] of [[T, U - T, V - T - 0.012, V - T], [T, T + 0.012, T, V - T], [U - T - 0.012, U - T, T, V - T]]) box(x1 - x0, 0.07, z1 - z0, trim, (x0 + x1) / 2, 0.035, (z0 + z1) / 2, g); };
   // an inner door that stays shut (stairs / back rooms): a panelled leaf in a frame
   const shutDoor = (x, z, ry, label) => { const d = new THREE.Group(); d.position.set(x, 0, z); d.rotation.y = ry; g.add(d); const wd = mat('wood_floor', { to: pick(['#7a5a3a', '#e4e0d6', '#5a4030']), rough: 0.5 }); box(0.86, 2.02, 0.04, wd, 0, 1.01, 0.03, d, 0.9); for (const [y0, y1] of [[0.2, 0.9], [1.05, 1.85]]) box(0.6, y1 - y0, 0.01, wd, 0, (y0 + y1) / 2, 0.055, d, 0.9); for (const s of [-1, 1]) box(0.06, 2.08, 0.07, trim, s * 0.46, 1.04, 0.02, d); box(0.98, 0.06, 0.07, trim, 0, 2.08, 0.02, d); const k = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), mat('i7_brass', { rough: 0.3, metal: 0.7 })); k.position.set(0.34, 1.0, 0.07); d.add(k);
@@ -47,38 +53,59 @@ export function makeInterior({ U, V, doorX, type = 'flat', seed = 1 }) {
     wall(true, zs, T, hx0); wall(true, zs, hx1, U - T);
     shutDoor(doorX, V - T - 0.001, PI, 'STAIRS · RESIDENTS'); { const m = makeRug({ w: 1.0, d: 2.2, fabric: ['fb_plaid_navy', pick(RUGS)], border: '#c8c0b0' }); put(m, doorX, V * 0.45); }
     lightPanel(doorX, V * 0.5, 0.3, 0.3);
-    // living room
-    { const x0 = T, x1 = hx0 - T / 2, cz = (T + zs) / 2, sofa = pick(SOFAS), wide = x1 - x0 > 3.3;
-      put(makeRug({ w: Math.min(2.4, x1 - x0 - 1.0), d: 1.8, fabric: ['dn_carpet', pick(RUGS)] }), (x0 + x1) / 2, cz);
-      put(makeSofa({ seats: zs > 4.2 ? 3 : 2, fabric: sofa }), x0 + 0.5, cz, PI / 2); put(makeCoffeeTable({ wood: wk, w: 0.9 }), (x0 + x1) / 2 + 0.1, cz, PI / 2);
-      put(makeTVStand({ wood: wk, w: 1.1 }), x1 - 0.28, cz + (zs * 0.5 > cz ? -0.9 : 0.9) * 0 + (cz > zs * 0.5 ? 0 : 0) + 1.05, -PI / 2); { const tv = makeTV({ kind: r() < 0.5 ? 'crt' : 'flat', w: 0.6 }); tv.position.set(x1 - 0.3, 0.515, cz + 1.05); tv.rotation.y = -PI / 2; g.add(tv); }
-      put(makeBookshelf({ wood: wk, seed: seed + 1, w: Math.min(1.0, x1 - x0 - 1.6) }), x0 + 1.6 + (wide ? 0.3 : 0), T + 0.17, 0); put(makeLamp({ kind: 'floor', shade: '#e8d8b8' }), x0 + 0.35, T + 0.4); lightPanel((x0 + x1) / 2, cz); }
-    // kitchen: a run along the back wall, table if there's room
-    { const x0 = T, x1 = hx0 - T / 2, bz = V - T - 0.33; let x = x0 + 0.37; put(makeFridge(), x, bz - 0.02, PI); x += 0.36 + 0.5;
-      if (x1 - x0 > 3.5) { put(makeBaseCabinet({ w: 0.6, drawers: true, wood: 'white' }), x - 0.2, bz, PI); put(makeWallCabinet({ w: 0.6 }), x - 0.2, V - T - 0.17, PI); x += 0.6; }
-      put(makeBaseCabinet({ w: 1.0, sink: true, wood: 'white' }), x, bz, PI); x += 0.5 + 0.3; if (x + 0.3 < x1) { put(makeStove(), x, bz - 0.01, PI); x += 0.3; }
-      const sp = new THREE.PlaneGeometry(Math.min(x1 - x0 - 0.8, 2.6), 0.5); projUV(sp, 0.6); const spm = new THREE.Mesh(sp, mat('subway_tile', { rough: 0.25 })); spm.position.set(x0 + 0.75 + sp.parameters.width / 2, 1.17, V - T - 0.003); spm.rotation.y = PI; g.add(spm);
-      if (V - zs > 3.3) { put(makeKitchenTable({ w: 1.0, d: 0.7, wood: 'pine' }), (x0 + x1) / 2, zs + 1.0); put(makeChair({ wood: 'pine', seat: ['fb_plaid_red', '#a8483a'] }), (x0 + x1) / 2 - 0.2, zs + 0.4, 0); put(makeChair({ wood: 'pine', seat: ['fb_plaid_red', '#a8483a'] }), (x0 + x1) / 2 + 0.2, zs + 1.65, PI); }
+    // living room: sofa on the low-x wall facing a TV unit on the hall wall, coffee table and rug between
+    { const x0 = T, x1 = hx0 - T / 2, cz = (T + zs) / 2, room = zs - T, w = x1 - x0, big = room > 2.6;
+      P(big ? pick(['Rug_Pattern', 'Rug_Coir']) : 'Rug_Coir', (x0 + x1) / 2 + 0.1, cz, PI / 2);
+      const sofa = big ? pick(['Sofa_Chenille', 'Sofa_Velour', 'Sofa_Chesterfield']) : 'Loveseat_Linen', sl = big ? 2.2 : 1.55; P(sofa, x0 + 0.47, cz, PI / 2);
+      if (w > 2.6) P('CoffeeTable_Walnut', x0 + 1.45, cz, PI / 2);
+      P('TVUnit', x1 - 0.24, cz, -PI / 2); P(r() < 0.5 ? 'TV_Flat' : 'TV_CRT', x1 - 0.25, cz, -PI / 2, 0.523);
+      if (cz + sl / 2 + 0.55 < zs - T) { P('SideTable_Round', x0 + 0.3, cz + sl / 2 + 0.3); P('TableLamp_Ceramic', x0 + 0.3, cz + sl / 2 + 0.3, 0, 0.55); }
+      if (w > 3.2) P(pick(['Armchair_Velour', 'Armchair_Leather']), x1 - 0.75, T + 0.6, -PI * 0.75);
+      if (w > 2.4) P('Bookcase', (x0 + x1) / 2 + 0.2, T + 0.17, 0);
+      if (ab) { P('Rubble', (x0 + x1) / 2, cz + 0.4, r() * 6); P('FallenCeilingTile', x0 + 1.4, cz - 0.6, r() * 6); }
+      lightPanel((x0 + x1) / 2, cz); }
+    // kitchen: a run along the back wall (fridge, drawers, sink, cooker, cupboard), wall cupboards and a hood; table if there's room
+    { const x0 = T, x1 = hx0 - T / 2, bz = V - T - 0.31; let x = x0 + 0.05;
+      const run = [['Fridge', 0.6], ['DrawerCabinet_60_' + (ab ? 'Oak' : pick(['Oak', 'White'])), 0.6], ['SinkCabinet_80_' + pick(['Oak', 'White']), 0.8], ['Stove', 0.6], ['BaseCabinet_60_' + pick(['Oak', 'White']), 0.6]];
+      for (const [name, w] of run) { if (x + w > x1 - 0.05) break; const cx = x + w / 2; P(name, cx, name === 'Fridge' ? V - T - 0.34 : bz, PI);
+        if (name === 'Stove') P('RangeHood', cx, V - T, PI, 1.6); else if (name !== 'Fridge') P('WallCabinet_60_' + (name.endsWith('White') ? 'White' : 'Oak'), cx, V - T, PI, 1.45);
+        if (name.startsWith('DrawerCabinet')) P('Kettle', cx - 0.1, bz + 0.05, PI, 0.9); if (name.startsWith('BaseCabinet')) P('Microwave', cx, bz + 0.05, PI, 0.9);
+        x += w; }
+      const sp = new THREE.PlaneGeometry(Math.max(0.6, x - x0 - 0.65), 0.55); projUV(sp, 0.6); const spm = new THREE.Mesh(sp, mat('subway_tile', { rough: 0.25, to: ab ? '#a89f88' : null })); spm.position.set(x0 + 0.65 + sp.parameters.width / 2, 1.175, V - T - 0.003); spm.rotation.y = PI; g.add(spm);
+      if (V - zs > 3.0 && x1 - x0 > 2.2) { const tx = (x0 + x1) / 2, tz = zs + 1.0; P('KitchenTable', tx, tz); P('KitchenChair', tx - 0.25, tz - 0.62, 0); P('KitchenChair', tx + 0.25, tz + 0.62, PI); if (!ab) { P('FruitBowl', tx, tz, 0, 0.76); P('Mug', tx + 0.3, tz + 0.1, 0, 0.76); } }
+      if (ab) { P('Bottles', x0 + 0.5, zs + 0.5, r() * 6); P('Newspapers', (x0 + x1) / 2 + 0.4, V - T - 1.2, r() * 6); P('PedalBin', x1 - 0.35, zs + 0.35, r() * 6); } else P('PedalBin', x1 - 0.3, V - T - 0.3, PI);
       lightPanel((x0 + x1) / 2, (zs + V) / 2); }
-    // bedroom
-    { const x0 = hx1 + T / 2, x1 = U - T, cz = (T + zs) / 2, dbl = x1 - x0 > 3.0 && zs > 3.6;
-      put(makeBed({ size: dbl ? 'double' : 'single', frame: r() < 0.3 ? 'metal' : 'wood', wood: wk, blanket: pick(BLANKETS) }), x1 - 1.08, cz, -PI / 2); put(makeNightstand({ wood: wk }), x1 - 0.3, cz + (dbl ? 1.05 : 0.8), -PI / 2); { const l = makeLamp({ kind: 'table' }); l.position.set(x1 - 0.3, 0.58, cz + (dbl ? 1.05 : 0.8)); g.add(l); }
-      put(makeWardrobe({ wood: pick(['oak', 'white', 'walnut']), w: 1.0 }), x0 + 0.8, T + 0.32, 0); put(makeRug({ w: 1.6, d: 1.1, fabric: ['dn_carpet', pick(RUGS)] }), x0 + 1.2, cz + 0.2); lightPanel((x0 + x1) / 2, cz); }
-    // bathroom
-    { const x0 = hx1 + T / 2, x1 = U - T; put(makeBathtub(), Math.min(x1 - 0.85, x0 + 1.9), V - T - 0.38, 0); put(makeToilet(), x1 - 0.4, zs + 0.75, -PI / 2); put(makeWashbasin(), x1 - 0.32, zs + 1.7 < V - 1.3 ? zs + 1.7 : zs + 1.5, -PI / 2); { const m = makeMirror({ w: 0.5, h: 0.7 }); m.position.set(x1 - 0.015, 0, zs + 1.7 < V - 1.3 ? zs + 1.7 : zs + 1.5); m.rotation.y = -PI / 2; g.add(m); }
-      { const t = makeTowelRail({}); t.position.set(x0 + 0.9, 0, zs + T / 2 + 0.003); g.add(t); } put(makeRug({ w: 0.9, d: 0.6, fabric: ['fb_fleece', '#6a9aa8'], border: '#e8e4d8' }), x0 + 1.5, V - 1.25); lightPanel((x0 + x1) / 2, (zs + V) / 2, 0.35, 0.35); }
+    // bedroom: bed with its head on the high-x wall, nightstand and lamp, wardrobe on the front wall, chest of drawers on the hall wall
+    { const x0 = hx1 + T / 2, x1 = U - T, cz = (T + zs) / 2, w = x1 - x0, dbl = w > 3.0 && zs - T > 2.5, wood = pick(['Walnut', 'Ash']);
+      P(dbl ? 'Rug_Chevron' : 'Rug_Round', x1 - 1.3, cz, PI / 2);
+      const bed = dbl ? (r() < 0.3 ? 'Bed_Upholstered' : 'Bed_Double_' + wood) : 'Bed_Single_DarkWood', bw = dbl ? (bed === 'Bed_Upholstered' ? 1.8 : 1.6) : 1.1; P(bed, x1 - 1.08, cz, -PI / 2);
+      if (cz + bw / 2 + 0.5 < zs - T) { P('Nightstand_' + wood, x1 - 0.24, cz + bw / 2 + 0.3, -PI / 2); P('BedsideLamp', x1 - 0.24, cz + bw / 2 + 0.3, -PI / 2, 0.572); P('AlarmClock', x1 - 0.22, cz + bw / 2 + 0.42, -PI / 2 + 0.3, 0.572); }
+      P('Wardrobe_' + wood, x0 + 0.62, T + 0.3, 0); if (w > 3.2) P('ChestOfDrawers_' + wood, x0 + 0.26, cz + 0.7, PI / 2);
+      if (ab) { P('ClothesPile', x0 + 1.4, cz + 0.6, r() * 6); P('FallenBooks', x1 - 1.0, cz - bw / 2 - 0.5, r() * 6); }
+      lightPanel((x0 + x1) / 2, cz); }
+    // bathroom: bath along the back wall, toilet and vanity (mirror cabinet over it) on the high-x wall, towel rail by the door
+    { const x0 = hx1 + T / 2, x1 = U - T; P('Bathtub', Math.min(x1 - 0.86, x0 + 0.9), V - T - 0.38, PI); P('BathMat', Math.min(x1 - 0.86, x0 + 0.9), V - T - 1.05);
+      P('Toilet', x1 - 0.3, zs + 0.6, -PI / 2); const vz = zs + 1.45; if (vz + 0.35 < V - T - 0.8) { P('Vanity_60_' + pick(['Oak', 'White']), x1 - 0.25, vz, -PI / 2); P('MirrorCabinet', x1, vz, -PI / 2, 1.2); }
+      P('TowelRail', x0 + 0.9, zs + T / 2, 0, 1.1); P('HangingTowel', x0 + 0.9, zs + T / 2 + 0.07, 0, 1.125); if (!ab) P('ToiletBrush', x1 - 0.2, zs + 0.15, -PI / 2);
+      if (ab) P('BrokenTiles', (x0 + x1) / 2, zs + 1.0, r() * 6);
+      lightPanel((x0 + x1) / 2, (zs + V) / 2, 0.35, 0.35); }
     lights[0] = [doorX, H - 0.35, zs * 0.5]; lights[1] = [doorX, H - 0.35, (zs + V) / 2];
   } else if (type === 'studio') {
     const wk = pick(WOODK); floorOf(T, U - T, T, V - T, 'wood'); skirt();
     // washroom boxed into the back corner on the high-x side
     const bx0 = U - T - 1.9, bz0 = V - T - 2.3; wall(false, bx0, bz0, V - T, [[bz0 + 0.5, bz0 + 1.4]]); wall(true, bz0, bx0, U - T); floorOf(bx0, U - T, bz0, V - T, 'bath');
-    put(makeToilet(), U - T - 0.4, V - T - 0.6, -PI / 2); put(makeWashbasin(), U - T - 0.32, bz0 + 0.6, -PI / 2); put(makeShower(), bx0 + 0.52, V - T - 0.47, 0);
-    put(makeBed({ size: 'single', frame: r() < 0.5 ? 'metal' : 'wood', wood: wk, blanket: pick(BLANKETS) }), T + 0.55, V - T - 1.08, PI); put(makeNightstand({ wood: wk }), T + 1.35, V - T - 0.3, PI);
-    put(makeSofa({ seats: 2, fabric: pick(SOFAS) }), T + 0.5, Math.max(1.4, V * 0.32), PI / 2); put(makeCoffeeTable({ wood: wk, w: 0.8 }), T + 1.5, Math.max(1.4, V * 0.32), PI / 2); put(makeRug({ w: 1.8, d: 1.5, fabric: ['dn_carpet', pick(RUGS)] }), T + 1.4, Math.max(1.4, V * 0.32));
-    // kitchenette along the high-x wall near the front
-    { const kx = U - T - 0.33; let z = T + 0.45; if (Math.abs(doorX - kx) < 1.2) z += 0; put(makeFridge(), kx - 0.02, z, -PI / 2); z += 0.36 + 0.5; put(makeBaseCabinet({ w: 1.0, sink: true, wood: 'white' }), kx, z, -PI / 2); z += 0.5 + 0.3; if (z + 0.3 < bz0 - 0.2) put(makeStove(), kx - 0.01, z, -PI / 2); }
-    if (U > 5.4) { put(makeKitchenTable({ w: 0.9, d: 0.7, wood: 'pine' }), U / 2 + 0.4, V * 0.5); put(makeChair({ wood: 'pine' }), U / 2 + 0.4, V * 0.5 - 0.62, 0); }
-    put(makeTVStand({ wood: wk, w: 1.0 }), T + 2.6 < bx0 - 0.6 ? T + 2.9 : T + 2.4, T + 0.24, 0); lightPanel(U / 2, V * 0.35); lightPanel(U / 2, V * 0.7);
+    P('Toilet', U - T - 0.3, V - T - 0.55, -PI / 2); P('PedestalBasin', U - T - 0.22, bz0 + 0.55, -PI / 2); P('ShowerEnclosure', bx0 + 0.5, V - T - 0.5, 0);
+    if (ab) P('BrokenTiles', bx0 + 1.1, bz0 + 1.1, r() * 6);
+    // bed in the back corner, a loveseat and coffee table nearer the front, a kitchenette on the high-x wall, TV unit on the front wall
+    const wood = pick(['Walnut', 'Ash']), sz = Math.max(1.5, V * 0.32);
+    P('Bed_Single_DarkWood', T + 0.56, V - T - 1.08, PI); P('Nightstand_' + wood, T + 1.38, V - T - 0.24, PI); P('BedsideLamp', T + 1.38, V - T - 0.24, PI, 0.572);
+    P('Rug_Round', T + 1.5, sz); P('Loveseat_Linen', T + 0.47, sz, PI / 2); P('CoffeeTable_Walnut', T + 1.5, sz, PI / 2);
+    { const kx = U - T - 0.31; let z = T + 0.35; if (Math.abs(doorX - (U - T)) < 1.6) z += 1.2;
+      for (const [name, w] of [['Fridge', 0.6], ['SinkCabinet_80_' + pick(['Oak', 'White']), 0.8], ['Stove', 0.6]]) { if (z + w > bz0 - 0.2) break; P(name, name === 'Fridge' ? kx - 0.03 : kx, z + w / 2, -PI / 2); if (name === 'Stove') P('RangeHood', U - T, z + w / 2, -PI / 2, 1.6); z += w; } }
+    if (U > 5.4) { P('KitchenTable', U / 2 + 0.3, V * 0.5, PI / 2); P('KitchenChair', U / 2 - 0.35, V * 0.5, PI / 2); }
+    P('TVUnit', T + 2.6 < bx0 - 0.9 ? T + 2.9 : T + 2.4, T + 0.24, 0); P('TV_CRT', T + 2.6 < bx0 - 0.9 ? T + 2.9 : T + 2.4, T + 0.24, 0, 0.523);
+    if (ab) { P('Rubble', U / 2, V * 0.35, r() * 6); P('ClothesPile', T + 1.5, V - T - 2.0, r() * 6); P('Bottles', U / 2 + 0.8, V * 0.6, r() * 6); P('FallenCeilingTile', U / 2 - 0.5, V * 0.6, r() * 6); }
+    lightPanel(U / 2, V * 0.35); lightPanel(U / 2, V * 0.7);
   } else if (type === 'office') {
     floorOf(T, U - T, T, V - T, 'carpet'); skirt();
     // rows of facing workstation pairs, back wall of cabinets + boards, copier + cooler, a waiting sofa by the door
@@ -126,6 +153,6 @@ export function makeInterior({ U, V, doorX, type = 'flat', seed = 1 }) {
       shutDoor(Math.min(U - 1.0, cx), V - T - 0.001, PI, 'STOCK ROOM'); keeper = [cx - 0.45, cz + 0.8]; }
     for (let x = 1.6; x < U - 1; x += 2.6) { lightPanel(x, V * 0.3, 0.25, 1.4); lightPanel(x, V * 0.7, 0.25, 1.4); }
   }
-  g.userData = { colliders: cols, lights, type, keeper };
+  g.userData = { colliders: cols, lights, type, keeper, abandoned: ab };
   return g;
 }

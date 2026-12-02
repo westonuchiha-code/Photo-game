@@ -1601,3 +1601,18 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   reuse; plus the living room's own upholstery, woods, rugs, sooty brick, charred logs, cracked TV screens, cold fire) and broken
   (armchair tipped back, marble table on its edge, side table / lamp / CRT knocked over, doors and drawers off), plus
   ScatteredRecords, BrokenVase and nine shared debris pieces. 48 models, ALR_ prefix.
+
+## 172: The asset packs furnish the flats and studios; derelict flats
+- src/models/packfurn.js: pack(name, { abandoned }) builds a pack model (tools/packs makers) for the game, cached and cloned,
+  with a floor collider from its bounds. Pack materials are built with a stand-in TextureLoader (no fetching); a material's real
+  textures load when a model using it is first made, and show their plain colour until the image is in (no black flash).
+- assets/textures/pk_*.png: the packs' textures at game size (colour 512, normal 256), made by tools/packs/game_textures.py, which
+  also writes src/models/pk_textures.js (the phone build packs every name in it; build_phone.mjs reads it as a generator).
+  The pack materials now take a path prefix (`${base}${n}.png`).
+- interiors91.js: flats and studios are furnished from the packs (living room: sofa, coffee table, TV unit + TV, side table + lamp,
+  armchair, bookcase, rug; kitchen: a run of fridge / drawers / sink / cooker / cupboard with wall cupboards, hood, kettle and
+  microwave, table and chairs, bin; bedroom: bed, nightstand + lamp + clock, wardrobe, chest, rug; bathroom: bath, mat, toilet,
+  vanity + mirror cabinet, towel rail + towel). A quarter of them (a hash of the building index) are derelict: peeling walls,
+  dark floors, no light panels, the abandoned packs' broken furniture, rubble, a fallen ceiling tile, bottles, clothes, books.
+- interiors.js: a derelict flat gets dim grey light; phone.js: inside one, `inside` is 'abandoned' (no room tone).
+- Triangles: a flat about 110k (was 38k), a studio 55k (was 29k); fewer draw calls than before. Phone file 78.0 MB (was 67.7).

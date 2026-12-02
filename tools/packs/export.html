@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const PACK = new URLSearchParams(location.search).get('pack');
 const { CATALOGUE, finish, PREFIX } = await import(`/tools/packs/${PACK}/models.js`), { makeMaterials } = await import(`/tools/packs/${PACK}/materials.js`);
-const M = makeMaterials(`/dist-pack/${PACK}/Textures`);
+const M = makeMaterials(`/dist-pack/${PACK}/Textures/`);
 await new Promise((r) => { const check = () => { const ok = Object.values(M).every((m) => !m.map || m.map.isCanvasTexture || m.map.image); ok ? r() : setTimeout(check, 50); }; check(); });
 const only = new URLSearchParams(location.search).get('only'), out = [], ex = new GLTFExporter();
 for (const [name, make] of CATALOGUE) { if (only && !only.split(',').includes(name)) continue;
