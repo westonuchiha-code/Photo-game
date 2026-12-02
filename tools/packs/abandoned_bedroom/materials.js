@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import { makeMaterials as bedroom } from '../bedroom/materials.js';
 import { dirty } from '../abandoned_kitchen/materials.js';
-export function makeMaterials(base) {
-  const M = dirty(bedroom(base), base), L = new THREE.TextureLoader();
+export function makeMaterials(base) { return dirtyBedroom(dirty(bedroom(base), base), base); }
+// dirtyBedroom(M, base): the bedroom pack's woods, fabrics, mirror and books swapped for filthy ones; also used by the abandoned living room
+export function dirtyBedroom(M, base) {
+  const L = new THREE.TextureLoader();
   const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const O = (key, name, map, nrm, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: map ? tex(`${map}_BaseColor`, true) : null, normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o }); m.name = name; M[key] = m; return m; };
   const NRM = { Ash: 'Ash', DarkWood: 'DarkWood', Cotton: 'Cotton', LinenWhite: 'Linen', LinenSage: 'Linen', LinenGrey: 'Linen', LinenRust: 'Linen', Knit: 'Knit', Chenille: 'Chenille',

@@ -1595,3 +1595,9 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   drawers out / gone, dresser mirror tipped, chair / stool / coat stand knocked over, lids open, pictures crooked), plus
   ClothesPile, OldMattress, FallenBooks and seven shared debris pieces. 44 models, ABR_ prefix.
 - The packs aren't used in the game yet; their makers are plain three.js and can be imported into the interiors when wanted.
+
+## 171: Abandoned Living Room pack (the abandoned house set is complete)
+- tools/packs/abandoned_living: the 37 living room models made filthy (abandoned_bedroom/materials.js now exports dirtyBedroom for
+  reuse; plus the living room's own upholstery, woods, rugs, sooty brick, charred logs, cracked TV screens, cold fire) and broken
+  (armchair tipped back, marble table on its edge, side table / lamp / CRT knocked over, doors and drawers off), plus
+  ScatteredRecords, BrokenVase and nine shared debris pieces. 48 models, ALR_ prefix.
