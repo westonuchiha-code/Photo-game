@@ -1571,3 +1571,12 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   ba_brick, bark_oak, g144_endgrain.
 - Bug: the bedroom build.sh (copied from bathroom's) zipped the bathroom folder, so the first BedroomPack.zip held the bathroom
   pack. Fixed in bedroom and living build.sh; all four zips rebuilt and checked. READMEs: bathroom has 30 models, bedroom 34.
+
+## 168: Abandoned Kitchen pack
+- tools/packs/abandoned_kitchen: the 43 kitchen models with filthy materials (materials.js swaps each kitchen material for a grimy
+  one under the same key) and broken poses (POSE in models.js: doors hanging off, a door gone, drawers out, wall cabinet sagging,
+  fridge/oven/dishwasher/microwave open, chair and bin toppled, lights and displays dead, fruit rotten), plus 10 debris models.
+  53 models, AK_ prefix. textures.py builds the grime from the photo library (see TEXTURES.md).
+- Bug found and fixed: topple() measured the model before its meshes existed, giving NaN positions; Blender's importer stopped there
+  and the FBX/OBJ conversion silently ended at 26 of 53. convert.py now exits with an error if any model is missing. The four
+  earlier packs were checked: all complete.

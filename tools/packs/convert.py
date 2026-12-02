@@ -36,3 +36,6 @@ import re
 for m in glob.glob(os.path.join(root, 'OBJ', '*.mtl')):
   s = open(m).read(); t = re.sub(r'(map_\w+(?: -bm [\d.]+)? )\S*?([A-Za-z]+_(?:BaseColor|Normal)\.png)', r'\1../Textures/\2', s)
   if t != s: open(m, 'w').write(t)
+# fail loudly if any model didn't make it (a model that stops the importer would otherwise just be missing)
+n_glb, n_fbx = len(glob.glob(os.path.join(root, 'GLB', '*.glb'))), len(glob.glob(os.path.join(root, 'FBX', '*.fbx')))
+if n_fbx != n_glb: print(f'CONVERT FAILED: {n_fbx} FBX for {n_glb} GLB'); sys.exit(1)
