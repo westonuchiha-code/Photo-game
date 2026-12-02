@@ -1588,3 +1588,10 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   gone, a drawer gone, mirror cabinet door gone, doors open, basket/bin/stool knocked over, brush on the floor), plus BrokenTiles,
   ShowerCurtain, PillBottles and six of the abandoned kitchen's debris pieces. 39 models, AB_ prefix. New textures: dirty towels,
   porcelain with rust runs (drawn drips), cracked tarnished mirror, dirty subway tile, mouldy curtain.
+
+## 170: Abandoned Bedroom pack
+- tools/packs/abandoned_bedroom: the 34 bedroom models with every wood and fabric made filthy (grimelib over the bedroom's own
+  textures; normals kept), cracked mirrors, faded books, dead lights, and broken poses (a slumped bed, wardrobe door off / gone,
+  drawers out / gone, dresser mirror tipped, chair / stool / coat stand knocked over, lids open, pictures crooked), plus
+  ClothesPile, OldMattress, FallenBooks and seven shared debris pieces. 44 models, ABR_ prefix.
+- The packs aren't used in the game yet; their makers are plain three.js and can be imported into the interiors when wanted.

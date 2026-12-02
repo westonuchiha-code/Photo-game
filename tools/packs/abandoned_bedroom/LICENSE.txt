@@ -1,0 +1,10 @@
+ABANDONED BEDROOM PACK: LICENCE
+
+You may use these models and textures in any number of your own projects, commercial or not:
+games, apps, films, renders, prototypes, websites, client work. No credit is required.
+You may change them in any way.
+
+You may not resell, share or give away the models or textures themselves, on their own or in
+another asset pack, model library or template, whether changed or not. They may only be passed on
+as part of a finished project (for example, inside a game build) in a way that doesn't make them
+easy to take out and reuse.
