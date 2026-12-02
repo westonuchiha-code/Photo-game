@@ -1616,3 +1616,10 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   dark floors, no light panels, the abandoned packs' broken furniture, rubble, a fallen ceiling tile, bottles, clothes, books.
 - interiors.js: a derelict flat gets dim grey light; phone.js: inside one, `inside` is 'abandoned' (no room tone).
 - Triangles: a flat about 110k (was 38k), a studio 55k (was 29k); fewer draw calls than before. Phone file 78.0 MB (was 67.7).
+
+## 173: Doodle curios (from the owner's notebook doodles)
+- src/models/doodles.js: makeGotchaPon (capsule with a row of teeth for a seam, lid cracked open on a curled prize), makeFairyBottle
+  (long-necked flask, flat-capped cork, glowing fairy and motes), makeEyesOfTheProf (specimen jar: two eyeballs with nerves, glass
+  shards, yellowish fluid), makeHornedGlasses (unnamed doodle: one thin wire rim with rivets, one thick black rim, a black horn and
+  a bone horn), makeAppleOfTruth (red apple with two sticking plasters, a small mouth, a leaf with an X stitched in). In the model
+  library ('Doodle curios'); not placed in the game yet.
