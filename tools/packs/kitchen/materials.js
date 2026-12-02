@@ -2,7 +2,7 @@
 // the appliance displays are drawn here.
 import * as THREE from 'three';
 export function makeMaterials(base) {
-  const L = new THREE.TextureLoader(), tex = (n, srgb = true) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) { t.colorSpace = THREE.SRGBColorSpace; t.userData.mimeType = 'image/jpeg'; } return t; };
+  const L = new THREE.TextureLoader(), tex = (n, srgb = true) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const M = {}, S = (name, o) => { const m = new THREE.MeshStandardMaterial(o); m.name = name; M[name] = m; return m; };
   const T = (name, tx, o = {}, nrm = null) => S(name, { map: tex(`${tx}_BaseColor`), normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o });
   T('Oak', 'Oak', { roughness: 0.55 }, 'Oak'); T('Walnut', 'Walnut', { roughness: 0.5 }, 'Walnut'); T('Marble', 'Marble', { roughness: 0.18 });

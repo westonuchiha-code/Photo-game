@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { makeMaterials as kitchen } from '../kitchen/materials.js';
 export function makeMaterials(base) {
   const M = kitchen(base), L = new THREE.TextureLoader(), S = (name, o) => { const m = new THREE.MeshStandardMaterial(o); m.name = name; M[name] = m; return m; };
-  const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) { t.colorSpace = THREE.SRGBColorSpace; t.userData.mimeType = 'image/jpeg'; } return t; };
+  const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   const T = (name, color, nrm, o = {}) => S(name, { map: tex(`${color}_BaseColor`, true), normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o });
   T('Ash', 'Ash', 'Ash', { roughness: 0.55 }); T('DarkWood', 'DarkWood', 'DarkWood', { roughness: 0.45 }); T('Burl', 'Burl', null, { roughness: 0.3 });
   T('Cotton', 'Cotton', 'Cotton', { roughness: 0.9 });
