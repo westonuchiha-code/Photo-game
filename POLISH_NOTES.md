@@ -1580,3 +1580,11 @@ change the night look, which the owner asked to keep). Every photo sent so far i
 - Bug found and fixed: topple() measured the model before its meshes existed, giving NaN positions; Blender's importer stopped there
   and the FBX/OBJ conversion silently ended at 26 of 53. convert.py now exits with an error if any model is missing. The four
   earlier packs were checked: all complete.
+
+## 169: Abandoned Bathroom pack
+- tools/packs/grimelib.py: the grime functions (fit, mask, grime, rust, peel), shared by the abandoned packs.
+  abandoned_kitchen/materials.js exports dirty(M, base) for the other abandoned packs.
+- tools/packs/abandoned_bathroom: the 30 bathroom models, filthy and broken (toilet lid up and seat askew, vanity door off and one
+  gone, a drawer gone, mirror cabinet door gone, doors open, basket/bin/stool knocked over, brush on the floor), plus BrokenTiles,
+  ShowerCurtain, PillBottles and six of the abandoned kitchen's debris pieces. 39 models, AB_ prefix. New textures: dirty towels,
+  porcelain with rust runs (drawn drips), cracked tarnished mirror, dirty subway tile, mouldy curtain.

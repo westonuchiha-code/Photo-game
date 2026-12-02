@@ -2,8 +2,10 @@
 // dead lights and displays, rotten fruit, and the debris materials.
 import * as THREE from 'three';
 import { makeMaterials as kitchen } from '../kitchen/materials.js';
-export function makeMaterials(base) {
-  const M = kitchen(base), L = new THREE.TextureLoader();
+export function makeMaterials(base) { return dirty(kitchen(base), base); }
+// dirty(M, base): swap a set of the house packs' materials for filthy ones; also used by the other abandoned packs
+export function dirty(M, base) {
+  const L = new THREE.TextureLoader();
   const tex = (n, srgb) => { const t = L.load(`${base}/${n}.png`); t.name = n; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   // O(key, file name, texture, normal, options): the model's material `key` becomes this
   const O = (key, name, map, nrm, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: map ? tex(`${map}_BaseColor`, true) : null, normalMap: nrm ? tex(`${nrm}_Normal`, false) : null, ...o }); m.name = name; M[key] = m; return m; };
