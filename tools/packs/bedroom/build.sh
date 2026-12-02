@@ -19,5 +19,5 @@ node tools/packs/shot.cjs "pack=bedroom&prefix=BR_&f=Wardrobe_Walnut,ChestOfDraw
 node tools/packs/heroshot.cjs bedroom "w=1920&h=1080&scene=1" $K/Previews/_Bedroom_1.png
 node tools/packs/heroshot.cjs bedroom "w=1920&h=1080&scene=2" $K/Previews/_Bedroom_2.png
 cp $P/README.txt $P/LICENSE.txt $K/; rm -f $K/stats.json $K/convert.log
-(cd dist-pack && rm -f BedroomPack.zip && mv bathroom BedroomPack && zip -qr BedroomPack.zip BedroomPack && mv BedroomPack bathroom)
+(cd dist-pack && rm -f BedroomPack.zip && mv bedroom BedroomPack && zip -qr BedroomPack.zip BedroomPack && mv BedroomPack bedroom)
 ls -la dist-pack/BedroomPack.zip

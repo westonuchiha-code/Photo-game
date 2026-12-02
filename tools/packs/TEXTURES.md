@@ -12,7 +12,9 @@ other people's artwork, or readable real text. Status: **used** (in a pack) / **
 | ab_wood | pale pine / ash, fine straight grain | used: bedroom Ash |
 | g147_pole_brown | very dark brown wood, fine grain | used: bedroom DarkWood |
 | burl | burl veneer (mirrored) | used: bedroom jewellery box |
-| liv_wood, dn_walnut | dark polished wood | good (living room) |
+| dn_walnut | red-brown figured wood | used: living room Rosewood |
+| liv_wood | dark polished wood (glare streaks) | maybe |
+| slat_wood | golden figured oak | used: living room Pine (honey oak) |
 | dn_rustic, dn_tan, dn_cube | honey pine, wide grain | good (cabin / rustic) |
 | butcher_block, slat_wood | end-grain block, slats | good (kitchen extras) |
 | wd_plank_a..d, g147_wood_plank, g144_wood_grey*, g144_wood_knot, g144_wood_bolted | old planks, weathered grey wood | good (abandoned, outdoor, pallets) |
@@ -68,3 +70,7 @@ other people's artwork, or readable real text. Status: **used** (in a pack) / **
   procedurally drawn art instead.
 - food_*, i3_/i4_ food, soup_*: photographed food. Possible later for a food-props pack, but check each photo first.
 - Ground, bark, leaves, plants, sky: fine to use, but organic models don't suit the code-built style.
+
+## Also used by the living room pack
+op_leather (QuiltedLeather, chesterfield), b82_chenille (ChenilleGrey), fb_velour (VelourMustard), b82_canvasblue (LinenBlue),
+fb_knit (KnitCharcoal speaker grille), door_mat (Coir), i3_cloth (RugPattern), ba_brick (Brick), bark_oak (Bark), g144_endgrain (EndGrain).

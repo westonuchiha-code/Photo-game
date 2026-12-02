@@ -1,7 +1,7 @@
 BEDROOM PACK
 ============
 
-35 bedroom models, textured low poly, with real-world scale (metres) and PBR materials.
+34 bedroom models, textured low poly, with real-world scale (metres) and PBR materials.
 Every model comes as GLB, FBX and OBJ. Made to match the Home Kitchen and Bathroom packs.
 The textures are made from real photographs: woods (walnut, ash, dark wood, burl), linen, cotton, knit,
 chenille, velour, tartan, denim, leather, woven rugs and brass.

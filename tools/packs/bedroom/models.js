@@ -12,11 +12,11 @@ Object.assign(TILE, { Ash: [1.4, 0.7], DarkWood: [2, 1], Burl: [3, 3], Cotton: [
 const root = (name) => { const g = new THREE.Group(); g.name = PREFIX + name; return g; };
 
 // a cushion / pillow: a sphere pushed out towards a box (pxz: how square in plan, py: how flat on top; 1 = round, small = boxy)
-function soft(w, h, d, pxz = 0.3, py = 0.6, ws = 24, hs = 14, taper = 0) { const g = new THREE.SphereGeometry(1, ws, hs), p = g.attributes.position, f = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+export function soft(w, h, d, pxz = 0.3, py = 0.6, ws = 24, hs = 14, taper = 0) { const g = new THREE.SphereGeometry(1, ws, hs), p = g.attributes.position, f = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
   for (let i = 0; i < p.count; i++) { const x = f(p.getX(i), pxz), z = f(p.getZ(i), pxz), env = 1 - taper * (1 - (1 - Math.abs(x) ** 3) * (1 - Math.abs(z) ** 3)); p.setXYZ(i, x * w / 2, f(p.getY(i), py) * h / 2 * env, z * d / 2); }
   g.computeVertexNormals(); return g; }   // taper: how much thinner it gets at the edges
-const cushion = (w, h, d) => soft(w, h, d, 0.35, 0.8, 28, 16, 0.6);
-function legs(n, mat, w, d, h, inset = 0.04, r0 = 0.022, r1 = 0.015, splay = 0) {   // four tapered turned legs
+export const cushion = (w, h, d) => soft(w, h, d, 0.35, 0.8, 28, 16, 0.6);
+export function legs(n, mat, w, d, h, inset = 0.04, r0 = 0.022, r1 = 0.015, splay = 0) {   // four tapered turned legs
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(n, CY(r0, r1, h, 12), mat, sx * (w / 2 - inset), h / 2, sz * (d / 2 - inset), sz * splay, 0, -sx * splay, { uv: 'keep', uu: 0.1, vv: h });
 }
 
@@ -86,7 +86,7 @@ export function Dresser() {   // dressing table 1.0 x 0.76 x 0.45 with two drawe
   put(m, rbx(0.6, 0.5), wood, 0, 0.3, 0); put(m, BX(0.54, 0.44, 0.004), 'Mirror', 0, 0.3, 0.013);
   return g;
 }
-const rbx = (w, h) => { const s = rrect(w, h, 0.03); rrect(w - 0.06, h - 0.06, 0.012, s, 0, 0, true); return EX(s, 0.025, 0.003); };
+export const rbx = (w, h) => { const s = rrect(w, h, 0.03); rrect(w - 0.06, h - 0.06, 0.012, s, 0, 0, true); return EX(s, 0.025, 0.003); };
 export function DressingStool() { const g = root('DressingStool'), b = node(g, 'Body'); setSeed(215);
   put(b, LA([[0, 0], [0.19, 0], [0.2, 0.02], [0.2, 0.06], [0.17, 0.085], [0, 0.09]], 32), 'VelourPink', 0, 0.38, 0, 0, 0, 0, { uv: 'keep', uu: 1.2, vv: 0.2 });
   put(b, CY(0.17, 0.17, 0.03, 32), 'Brass', 0, 0.37, 0, 0, 0, 0, { uv: 'keep', uu: 1, vv: 0.05 });
@@ -115,8 +115,8 @@ export function Bookcase() {   // 0.8 x 1.8 x 0.3, five shelves of books
   for (const [y, n0] of [[0.078, 0], [0.43, 3], [0.79, 1], [1.15, 4], [1.47, 2]]) bookRow(b, -W / 2 + 0.03, y, 0.0, W - 0.08 - (n0 % 3) * 0.12, n0);
   return g;
 }
-const BOOKS = ['BookRed', 'BookBlue', 'BookGreen', 'BookOchre', 'BookCream', 'BookBlack'];
-function bookRow(n, x0, y, z, len, sd = 0) {   // standing books from x0 along +x, filling len
+export const BOOKS = ['BookRed', 'BookBlue', 'BookGreen', 'BookOchre', 'BookCream', 'BookBlack'];
+export function bookRow(n, x0, y, z, len, sd = 0) {   // standing books from x0 along +x, filling len
   let x = x0, i = sd; while (x < x0 + len - 0.03) { const t = 0.022 + ((i * 7) % 5) * 0.006, h = 0.2 + ((i * 3) % 4) * 0.025, d = 0.15 + ((i * 5) % 3) * 0.02;
     put(n, BX(t, h, d), BOOKS[(i * 5 + sd) % 6], x + t / 2, y + h / 2, z); put(n, BX(t - 0.004, h - 0.01, 0.002), 'Pages', x + t / 2, y + h / 2, z + d / 2 + 0.0005, 0, 0, 0); x += t + 0.002; i++; }
 }

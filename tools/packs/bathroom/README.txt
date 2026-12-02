@@ -1,7 +1,7 @@
 BATHROOM PACK
 =============
 
-31 bathroom models, textured low poly, with real-world scale (metres) and PBR materials.
+30 bathroom models, textured low poly, with real-world scale (metres) and PBR materials.
 Every model comes as GLB, FBX and OBJ. Made to match the Home Kitchen pack (same materials and style).
 
 WHAT'S IN IT

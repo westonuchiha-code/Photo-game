@@ -1564,3 +1564,10 @@ change the night look, which the owner asked to keep). Every photo sent so far i
   b82_canvasgrey, fb_knit, b82_chenille, fb_velour, fb_plaid_*, fb_denim, op_tan, sn_chevron, dn_carpet, liv_shade.
   Cushions and pillows are squashed spheres (soft()); picture-frame art is drawn in materials.js.
 - kitchen door()/drawer() take pull = 'knob' (brass knobs); default unchanged.
+
+## 167: Living room pack; zip bug fixed
+- tools/packs/living: 37 models (LR_ prefix), using the bedroom pack's parts (soft, cushion, legs, bookRow, rbx now exported).
+  New textures from dn_walnut, slat_wood, op_leather, b82_chenille, fb_velour, b82_canvasblue, fb_knit, door_mat, i3_cloth,
+  ba_brick, bark_oak, g144_endgrain.
+- Bug: the bedroom build.sh (copied from bathroom's) zipped the bathroom folder, so the first BedroomPack.zip held the bathroom
+  pack. Fixed in bedroom and living build.sh; all four zips rebuilt and checked. READMEs: bathroom has 30 models, bedroom 34.
