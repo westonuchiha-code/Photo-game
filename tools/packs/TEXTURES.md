@@ -83,3 +83,9 @@ Debris: ab_stucco (plaster), ab_ceil (ceiling tile), osb, wd_plank_a, g132_galv_
 ## Winter (tools/tex_winter.py, photos/winter)
 wt_frost_pavement, wt_frost_concrete, wt_salted_concrete, wt_slush_asphalt, wt_ice_sheet (ground, with normals); wt_snow_fine,
 wt_snow_needles, wt_snow_pine (snow cover, snowy boughs). good. (w7, snow on a red sign: only a thin strip of red, not used.)
+More winter / outdoor (tools/tex_winter.py): snow with stubble / rocks / grass / leaves (wt_snow_stubble, wt_snow_rocks, wt_snow_grass_rock,
+wt_snow_grass_mix, wt_snow_grass_leaves, wt_snow_mud_grass), dry and matted grass (wt_dry_grass_ice, wt_dry_grass_snow, wt_matted_grass,
+wt_matted_grass2, wt_park_ground), concrete (wt_sidewalk, wt_frost_lines, wt_frost_prints), bark (wt_bark_cottonwood, wt_bark_snowy),
+water (wt_duckweed, wt_leaf_puddle, wt_murky_water), sandstone (wt_sandstone_slab, wt_sandstone_layers, wt_sandstone_ledge),
+wt_pine_dieback, wt_cedar_rail (long strip), wt_grid_wall (wire grid over stucco, tiles on whole cells), wt_frosted_glass,
+wt_blue_plastic, wt_splat (decal with alpha). Harshly sunlit / mostly-shadow photos were skipped where an evenly lit one covered the look.
