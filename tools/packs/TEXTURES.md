@@ -79,3 +79,7 @@ fb_knit (KnitCharcoal speaker grille), door_mat (Coir), i3_cloth (RugPattern), b
 Grime layers: ab_peel_stain (water stains), g137_grime_wall (smeared into drips), gf_mildew + i3_soot (mould), ab_particle / ab_particle2
 (dust, fine dirt), ab_peel_chip (peeling paint), rusty_paint (where rust goes) + b84_rust (rust colour).
 Debris: ab_stucco (plaster), ab_ceil (ceiling tile), osb, wd_plank_a, g132_galv_streaked, gs_card. Store scene: ab_tile, ab_peel_stain.
+
+## Winter (tools/tex_winter.py, photos/winter)
+wt_frost_pavement, wt_frost_concrete, wt_salted_concrete, wt_slush_asphalt, wt_ice_sheet (ground, with normals); wt_snow_fine,
+wt_snow_needles, wt_snow_pine (snow cover, snowy boughs). good. (w7, snow on a red sign: only a thin strip of red, not used.)
