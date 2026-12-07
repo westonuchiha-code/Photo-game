@@ -12,3 +12,7 @@ Don't place new things in the game world unless asked. Keep token use low when p
   one-off features rather than an even surface; a photo can give both a tiling texture and decals.
 - Skip harsh-sunlit or mostly-shadow photos when an evenly lit one covers the same look.
 - Record new textures in tools/packs/TEXTURES.md and notes in POLISH_NOTES.md.
+
+## Tokens
+Never run a job that will use a lot of tokens (long upload loops, mass retries, big scans) without first saying the rough
+cost and getting a yes. If something turns out bigger than expected partway, stop and ask.
