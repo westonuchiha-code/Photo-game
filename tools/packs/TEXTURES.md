@@ -91,3 +91,6 @@ wt_pine_dieback, wt_cedar_rail (long strip), wt_grid_wall (wire grid over stucco
 wt_blue_plastic, wt_splat (decal with alpha). Harshly sunlit / mostly-shadow photos were skipped where an evenly lit one covered the look.
 Detail decals (tools/tex_decals.py, RGBA cut-outs to scatter over ground textures, not to tile): wt_decal_mud_1..5, wt_decal_rock_1..5,
 wt_decal_stubble_1..5, wt_decal_grassclump_1, wt_decal_iceplate_1, wt_decal_frost_1..4, wt_decal_pinedead_1..2.
+Decals from the grime folder: wt_decal_paintchip_1..8 (chipped paint, for painted metal / walls), wt_decal_stain_1..3 and
+wt_decal_stainb_1..4 (stain colour only, alpha by darkness: work on any surface). Scanned and not used: art-* (other people's
+art), stickers / signs with readable text, burl / crackle / orange-peel / planks (even surfaces: already tiling textures).

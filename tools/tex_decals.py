@@ -2,7 +2,7 @@
 mud clumps, rocks, grass stubble, grass clumps, ice plates, frost patches, a dead pine patch. Several per photo.
   python3 tools/tex_decals.py      -> assets/textures/wt_decal_<name>_<k>.png (RGBA, longest side <= 512)"""
 import numpy as np, cv2
-def load(n): return cv2.imread(f"photos/winter/{n}.jpg")
+def load(n): return cv2.imread(n if "/" in n else f"photos/winter/{n}.jpg")   # a winter shot name, or a path under photos/
 D = [  # name, photo, region box, rule, how many, min / max size (fraction of the region's short side)
   ("mud",       "w20", (0.0, 0.1, 1.0, 0.9), "dark",  5, 0.06, 0.6),
   ("rock",      "w11", (0.0, 0.0, 1.0, 1.0), "dark",  5, 0.04, 0.45),
@@ -11,6 +11,10 @@ D = [  # name, photo, region box, rule, how many, min / max size (fraction of th
   ("iceplate",  "w6",  (0.0, 0.0, 1.0, 0.8), "light", 1, 0.06, 0.6),
   ("frost",     "w22", (0.0, 0.0, 1.0, 0.7), "light", 4, 0.05, 0.6),
   ("pinedead",  "w39", (0.0, 0.0, 1.0, 0.7), "red",   2, 0.1, 0.8),
+  # from the grime folder (stain*: stain colour only, alpha by darkness)
+  ("paintchip", "photos/grime/chipped-white-paint-metal.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 8, 0.04, 0.5),
+  ("stain",     "photos/grime/particleboard-stained2.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 4, 0.1, 0.8),
+  ("stainb",    "photos/grime/particleboard-stained1.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 4, 0.1, 0.8),
 ]
 for name, src, box, rule, n, lo, hi in D:
   img = load(src); H, W = img.shape[:2]; img = img[int(box[1] * H):int(box[3] * H), int(box[0] * W):int(box[2] * W)]
@@ -30,5 +34,8 @@ for name, src, box, rule, n, lo, hi in D:
     X0, Y0, X1, Y1 = max(0, x - pad), max(0, y - pad), min(sm.shape[1], x + bw + pad), min(sm.shape[0], y + bh + pad)
     a = (lab[Y0:Y1, X0:X1] == i).astype(np.float32); a = cv2.dilate(a, np.ones((5, 5), np.uint8)); a = cv2.GaussianBlur(a, (0, 0), 2.5)
     X0f, Y0f, X1f, Y1f = [int(v / s) for v in (X0, Y0, X1, Y1)]; rgb = img[Y0f:Y1f, X0f:X1f]; a = cv2.resize(a, (rgb.shape[1], rgb.shape[0]))
+    if name.startswith("stain"):   # a stain: one stain colour, see-through by how much darker than the surface it was (works on any surface)
+      gg = cv2.cvtColor(rgb, cv2.COLOR_BGR2GRAY).astype(np.float32); bgv = np.percentile(gg, 90); dk = np.clip((bgv - cv2.GaussianBlur(gg, (0, 0), 2)) / 60, 0, 1)
+      a = a * dk; col = (rgb.reshape(-1, 3)[a.reshape(-1) > 0.3].mean(0) * 0.8) if (a > 0.3).any() else rgb.reshape(-1, 3).mean(0); rgb = np.ones_like(rgb) * col.astype(np.uint8)
     f = min(1, 512 / max(rgb.shape[:2])); rgb = cv2.resize(rgb, (int(rgb.shape[1] * f), int(rgb.shape[0] * f)), interpolation=cv2.INTER_AREA); a = cv2.resize(a, (rgb.shape[1], rgb.shape[0]))
     cv2.imwrite(f"assets/textures/wt_decal_{name}_{j + 1}.png", np.dstack([rgb, (np.clip(a, 0, 1) * 255).astype(np.uint8)])); print(name, j + 1, rgb.shape[1], rgb.shape[0])
