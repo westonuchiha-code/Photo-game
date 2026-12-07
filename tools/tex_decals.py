@@ -15,6 +15,11 @@ D = [  # name, photo, region box, rule, how many, min / max size (fraction of th
   ("paintchip", "photos/grime/chipped-white-paint-metal.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 8, 0.04, 0.5),
   ("stain",     "photos/grime/particleboard-stained2.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 4, 0.1, 0.8),
   ("stainb",    "photos/grime/particleboard-stained1.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 4, 0.1, 0.8),
+  # batch2: trail / utility / batch84-86 photos
+  ("leafgrav",  "photos/utility/util12.jpg", (0.0, 0.0, 1.0, 1.0), "light", 2, 0.06, 0.7),
+  ("leafdirt",  "photos/utility/util14.jpg", (0.0, 0.0, 1.0, 1.0), "light", 2, 0.06, 0.9),
+  ("peelrust",  "photos/batch84/yellow-bollard-peel-rust.jpg", (0.0, 0.0, 1.0, 1.0), "dark", 3, 0.06, 0.7),
+  ("treadchip", "photos/batch86/green-tread-plate-label.jpg", (0.0, 0.0, 1.0, 1.0), "light", 2, 0.03, 0.5),
 ]
 for name, src, box, rule, n, lo, hi in D:
   img = load(src); H, W = img.shape[:2]; img = img[int(box[1] * H):int(box[3] * H), int(box[0] * W):int(box[2] * W)]

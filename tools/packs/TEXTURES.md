@@ -94,3 +94,7 @@ wt_decal_stubble_1..5, wt_decal_grassclump_1, wt_decal_iceplate_1, wt_decal_fros
 Decals from the grime folder: wt_decal_paintchip_1..8 (chipped paint, for painted metal / walls), wt_decal_stain_1..3 and
 wt_decal_stainb_1..4 (stain colour only, alpha by darkness: work on any surface). Scanned and not used: art-* (other people's
 art), stickers / signs with readable text, burl / crackle / orange-peel / planks (even surfaces: already tiling textures).
+
+## Decals batch 2 (scanned photos/trail, utility, batch84, batch85, batch86)
+- leafdirt_1-2, leafgrav_1-2: fallen leaves on dirt / gravel (utility photos)
+- peelrust_1-2: peeling paint + rust on yellow bollard; treadchip_1-2: pink paint flakes on green tread plate
