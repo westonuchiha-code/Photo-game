@@ -89,3 +89,5 @@ wt_matted_grass2, wt_park_ground), concrete (wt_sidewalk, wt_frost_lines, wt_fro
 water (wt_duckweed, wt_leaf_puddle, wt_murky_water), sandstone (wt_sandstone_slab, wt_sandstone_layers, wt_sandstone_ledge),
 wt_pine_dieback, wt_cedar_rail (long strip), wt_grid_wall (wire grid over stucco, tiles on whole cells), wt_frosted_glass,
 wt_blue_plastic, wt_splat (decal with alpha). Harshly sunlit / mostly-shadow photos were skipped where an evenly lit one covered the look.
+Detail decals (tools/tex_decals.py, RGBA cut-outs to scatter over ground textures, not to tile): wt_decal_mud_1..5, wt_decal_rock_1..5,
+wt_decal_stubble_1..5, wt_decal_grassclump_1, wt_decal_iceplate_1, wt_decal_frost_1..4, wt_decal_pinedead_1..2.
