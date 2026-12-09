@@ -18,3 +18,8 @@ AbandonedBathroomPack.zip
 AbandonedBedroomPack.zip
 AbandonedLivingRoomPack.zip
 __pycache__/
+
+# Repo cleanup per GitHub rules (2026-12-09): kept on disk, not in git
+photos/
+screenshots/
+assets/textures/px_*
